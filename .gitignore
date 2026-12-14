@@ -1,0 +1,16 @@
+# Local only: original hand-over snapshot (holds real chat ids and titles)
+start context/
+
+# TagStudio source copies (downloaded releases, large)
+tagstudio-src/
+
+# Personal editor setup
+*.code-workspace
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Scratch libraries made by the P2 tests
+p2-scratch-*/

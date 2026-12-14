@@ -1,0 +1,16 @@
+# Packages TagStudio's core needs for chatlib.py and the tests (Python 3.14).
+# Pins copied from TagStudio v9.7.0-pr1 pyproject.toml; recheck them when TagStudio updates.
+# TagStudio itself is installed separately from its source:
+#   pip install --no-deps -e tagstudio-src\v9.7.0-pr1
+SQLAlchemy~=2.0.0
+structlog~=25.3
+humanfriendly==10.*
+ujson~=5.10
+pydantic~=2.10
+toml~=0.10
+platformdirs~=4.11
+wcmatch>=11.2,<12
+semver~=3.0.4
+typing_extensions~=4.13
+# Optional (decision D1 "both"): without it the scripts use a stand-in helper.
+PySide6==6.11.2
