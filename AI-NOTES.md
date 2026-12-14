@@ -3,7 +3,7 @@
 Hub file: read first each session. Details: [docs/design.md](docs/design.md) (full decisions, alternatives, file specs, history), [docs/tagstudio-research.md](docs/tagstudio-research.md) (TagStudio facts, P2 results, `check` design, Windows setup). Code reference: [tests/p2_test.py](tests/p2_test.py), [tests/p2_test2.py](tests/p2_test2.py). Project rules for Claude: [CLAUDE.md](CLAUDE.md) (`start context\` read-only, etc.); workflow + global rules copy: [docs/working-with-claude.md](docs/working-with-claude.md).
 
 ## Goal
-Organize all AI chats (Claude, Character.AI, others; hundreds to thousands) with tags in **TagStudio** instead of folders. One `.url` file per chat in a TagStudio library; a script adds and tags them.
+Organize all AI chats (Claude, Perplexity, Character.AI, others; hundreds to thousands) with tags in **TagStudio** instead of folders. One `.url` file per chat in a TagStudio library; a script adds and tags them.
 
 ## Locations
 - App: `C:\Users\damor\AppData\Local\Programs\TagStudio\` (v9.7.0-pr1 = app `9.7.0rc1`, DB 502, Python 3.14)
@@ -23,12 +23,12 @@ Organize all AI chats (Claude, Character.AI, others; hundreds to thousands) with
 - Separate skills `rename-chat` and `tag-chat`. `chat.json` starts empty; chats add themselves.
 - `.ts_ignore` empty in all libraries: json/script files get indexed (fine).
 - Notes: this file is the hub; history = git commits (since 2026-12-14).
-- Repo: one **public** GitHub repo as a show-off, GPL-3.0 (TagStudio's licence; we import its code). Must work and make sense on its own (README). No private repo.
+- Repo: one **public** GitHub repo as a show-off (https://github.com/IllMagnus/ai-chat-organizer-with-tagstudio), GPL-3.0 (TagStudio's licence; we import its code). Must work and make sense on its own (README). No private repo.
 - Public repo hygiene: made-up chat ids (`04444444-…` to `44444444-…`, real titles kept); real data (library files, `start context\`) never committed. Skills go in `skills/` to show the whole workflow. User reviews every commit; personal git email in commits accepted.
 
 ## Current state (2026-12-14)
 - P1 research + P2 tests done in Claude's Linux workspace (44/44, stand-in Qt only).
-- Moved to Claude Code: AI-NOTES hub + `docs/` + `tests/`, README, LICENSE, requirements.txt; git repo with nothing committed yet; GitHub repo not created (later, with user's OK).
+- Moved to Claude Code: AI-NOTES hub + `docs/` + `tests/`, README, LICENSE, requirements.txt, CLAUDE.md; first commit pushed to the public GitHub repo (c9e8e06).
 - Nothing run on Windows yet; no venv; `chatlib.py` not started.
 
 ## Open questions
@@ -49,4 +49,4 @@ Organize all AI chats (Claude, Character.AI, others; hundreds to thousands) with
 7. TagStudio guide/cheatsheet from research (incl. attribute-value idea).
 8. Review old `tag-chats` skill and "Chat tags legend" doc; update Claude memory "chat-tags".
 9. Rename and tag existing chats, one by one.
-10. Later: create the public GitHub repo and push (user's OK first); TagStudio Claude Project (postponed: Projects bugged).
+10. Later: TagStudio Claude Project (postponed: Projects bugged).

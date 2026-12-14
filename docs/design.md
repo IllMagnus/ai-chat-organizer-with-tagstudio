@@ -10,7 +10,7 @@ Where older material (including `start context\`, the "Chat tags legend" doc and
 
 ## 1. Goal
 
-Organize all AI chats (Claude, Character.AI, others), scaling to hundreds or thousands, with tags instead of folders, using **TagStudio**. Later the same system may cover other things too.
+Organize all AI chats (Claude, Perplexity, Character.AI, others), scaling to hundreds or thousands, with tags instead of folders, using **TagStudio**. Later the same system may cover other things too.
 
 ## 2. How it will work
 
