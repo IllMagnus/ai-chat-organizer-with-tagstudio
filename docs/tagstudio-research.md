@@ -81,7 +81,9 @@ Not supported directly. Options at this version:
 
 ## 8. P2 results (2026-12-14): TagStudio's own code on a scratch library
 
-Test scripts `p2_test.py` (36 checks) and `p2_test2.py` (8 checks). Run with Python 3.14.6 and the TagStudio source at `v9.7.0-pr1`, in Claude's Linux cloud workspace, with the stand-in helper (Qt not installed there). Scratch library `p2-scratch-library\chats\*.url` with the 5 test chats. **44/44 checks passed.** Not yet run on the user's Windows machine or with real Qt (todo).
+Test scripts `p2_test.py` (36 checks) and `p2_test2.py` (8 checks). Run with Python 3.14.6 and the TagStudio source at `v9.7.0-pr1`, in Claude's Linux cloud workspace, with the stand-in helper (Qt not installed there). Scratch library `p2-scratch-library\chats\*.url` with the 5 test chats. **44/44 checks passed.**
+
+**Windows re-run (2026-12-15):** Windows 11, Python 3.14.10, PySide6 6.11.2, same source installed editable in `.venv\`. **44/44 with real Qt, and 44/44 with the stand-in** (forced by `P2_FORCE_STANDIN=1`; `-X importtime` confirmed no PySide6 module is loaded then). Output matches the Linux run, including the expected "IntegrityError" log line in check 2b.
 
 **What works (A3 confirmed)**
 
@@ -104,7 +106,7 @@ Entry stats come from `tagstudio.core.utils.stat`: `get_date_created`, `get_date
 
 **Things to know (each affects the design)**
 
-- **P2-1. One Qt import.** The chain is `alchemy/library.py` → `alchemy/migrations.py` → `i18n/translations.py` → `qt/helpers/mnemonics.py` → `PySide6.QtGui`/`QtWidgets`, only for `remove_mnemonic_marker(label)`, which strips `&` from menu labels. Decision D1 "both": real Qt first, and the stand-in module registered in `sys.modules["tagstudio.qt.helpers.mnemonics"]` as a fallback (the code is in both test scripts). The stand-in path is tested; **the real-Qt path is untested** (todo, on Windows).
+- **P2-1. One Qt import.** The chain is `alchemy/library.py` → `alchemy/migrations.py` → `i18n/translations.py` → `qt/helpers/mnemonics.py` → `PySide6.QtGui`/`QtWidgets`, only for `remove_mnemonic_marker(label)`, which strips `&` from menu labels. Decision D1 "both": real Qt first, and the stand-in module registered in `sys.modules["tagstudio.qt.helpers.mnemonics"]` as a fallback (the code is in both test scripts). Both paths tested on Windows (2026-12-15). With PySide6 installed, set `P2_FORCE_STANDIN=1` to force the stand-in.
 - **P2-2. Import order.** `tagstudio.core.library.alchemy.library` must be imported **before** `...alchemy.constants`, or SQLAlchemy fails with "expression 'Entry' failed to locate a name".
 - **P2-3. Installing.** The source has to be installed as a package (`pip install --no-deps -e <source dir>`), because TagStudio reads its own version from package metadata (otherwise: `PackageNotFoundError: tagstudio`). Dependencies the core needs: SQLAlchemy, structlog, humanfriendly, ujson, pydantic, toml, platformdirs, wcmatch, semver, typing_extensions, plus PySide6 for the Qt path. None of the media packages. Steps in section 10.
 - **P2-4. Tag names aren't unique.** `add_tag` creates duplicates without complaint, so `chatlib.py` must look tags up before creating them. Generic names like "Mods" return several tags, so the script needs the parent (or a stored TagStudio tag id) to pick the right one. Open question D2.
@@ -139,9 +141,12 @@ So TagStudio's own guard isn't enough for us: `check` must require an **exact** 
       "app_version": "9.7.0rc1",
       "db_version": 502,
       "source_dir": "v9.7.0-pr1",
-      "tested_on": "2026-12-14",
       "result": "ok",
-      "notes": "P2 in Claude's Linux workspace: 44/44 (stand-in helper). Windows + real Qt: not yet."
+      "runs": [
+        { "os": "Windows 11", "date": "2026-12-15", "qt": "real",     "p2": "44/44" },
+        { "os": "Windows 11", "date": "2026-12-15", "qt": "stand-in", "p2": "44/44" },
+        { "os": "Linux",      "date": "2026-12-14", "qt": "stand-in", "p2": "44/44" }
+      ]
     }
   ],
   "last_check": { "date": null, "online": null, "latest_release_seen": null }
@@ -165,9 +170,9 @@ So TagStudio's own guard isn't enough for us: `check` must require an **exact** 
 8. After any write: remind the user to refresh TagStudio (I4).
 9. `check` runs before every write command (and on its own via `chatlib.py check`). Every write command also backs up `.TagStudio\` first.
 
-## 10. Setting up on Windows (for `chatlib.py`; not done yet)
+## 10. Setting up on Windows (for `chatlib.py`)
 
-Untested on Windows. The user's computer has TagStudio's bundled Python, but that can't be used for scripts, so a normal **Python 3.14** install is needed (check whether one exists: `py -3.14 --version`).
+Done and working on the user's computer (2026-12-15, Python 3.14.10). TagStudio's bundled Python can't be used for scripts, so a normal **Python 3.14** install is needed (`py -3.14 --version`).
 
 ```bat
 cd "C:\Users\damor\Desktop\Desktop Archive\IT\claude\TagStudio"
@@ -179,4 +184,4 @@ pip install --no-deps -e "tagstudio-src\v9.7.0-pr1"
 
 Version pins (in `requirements.txt`) come from the source's `pyproject.toml`. When TagStudio updates, recheck them there. `-e` (editable) points at the source copy: to switch versions, run the second `pip install` again with the other folder.
 
-**Re-test after a TagStudio update:** run `tests\p2_test.py`, then `tests\p2_test2.py`, with the new source installed. They build their own scratch libraries next to the scripts and never touch a real library. They only delete folders carrying their `P2_SCRATCH_LIBRARY.txt` marker. Every check should pass. Then add the version to `compat.json` → `tested`.
+**Re-test after a TagStudio update:** run `tests\p2_test.py`, then `tests\p2_test2.py`, with the new source installed. They build their own scratch libraries next to the scripts and never touch a real library. They only delete folders carrying their `P2_SCRATCH_LIBRARY.txt` marker. Every check should pass. Run them a second time with `P2_FORCE_STANDIN=1` (PowerShell: `$env:P2_FORCE_STANDIN='1'`) to test the stand-in too. Then add the version to `compat.json` → `tested`.

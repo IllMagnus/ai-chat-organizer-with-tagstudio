@@ -32,6 +32,9 @@ def _remove_mnemonic_marker(label: str) -> str:
 
 
 try:
+    # P2_FORCE_STANDIN=1: act as if PySide6 were missing, to test the stand-in path.
+    if os.environ.get("P2_FORCE_STANDIN") == "1":
+        raise ImportError("P2_FORCE_STANDIN=1")
     import PySide6.QtGui  # noqa: F401
     import PySide6.QtWidgets  # noqa: F401
 

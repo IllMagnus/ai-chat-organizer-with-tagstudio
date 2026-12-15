@@ -24,14 +24,15 @@ Organize all AI chats (Claude, Perplexity, Character.AI, others; hundreds to tho
 - `.ts_ignore` empty in all libraries: json/script files get indexed (fine).
 - Notes: this file is the hub; history = git commits (since 2026-12-14).
 - Repo: one **public** GitHub repo as a show-off (https://github.com/IllMagnus/ai-chat-organizer-with-tagstudio), GPL-3.0 (TagStudio's licence; we import its code). Must work and make sense on its own (README). No private repo.
-- Stand-in test run: env var `P2_FORCE_STANDIN=1` in both test scripts makes them skip Qt (decided 2026-12-15; not yet coded).
+- Stand-in test run: env var `P2_FORCE_STANDIN=1` in both test scripts makes them skip Qt (2026-12-15).
 - Commit messages: Conventional Commits, first line ≤72 chars (CLAUDE.md P7, 2026-12-15).
 - Public repo hygiene: made-up chat ids (`04444444-…` to `44444444-…`, real titles kept); real data (library files, `start context\`) never committed. Skills go in `skills/` to show the whole workflow. User reviews every commit; personal git email in commits accepted.
 
 ## Current state (2026-12-15)
-- P1 research + P2 tests done in Claude's Linux workspace (44/44, stand-in Qt only).
-- Moved to Claude Code: AI-NOTES hub + `docs/` + `tests/`, README, LICENSE, requirements.txt, CLAUDE.md; first commit pushed to the public GitHub repo (c9e8e06); second commit (13f711d) local, not pushed yet.
-- 2026-12-15: `.venv\` created (Python 3.14.10), `requirements.txt` installed (PySide6 6.11.2), TagStudio source installed editable (9.7.0rc1, imports from `tagstudio-src\v9.7.0-pr1\src`). Tests not run; `chatlib.py` not started.
+- P1 research done.
+- P2 tests 44/44 (research §8): Windows 11 (2026-12-15) with real Qt and with the stand-in; Linux (2026-12-14) with the stand-in only.
+- Moved to Claude Code: AI-NOTES hub + `docs/` + `tests/`, README, LICENSE, requirements.txt, CLAUDE.md; first commit pushed (c9e8e06); later commits local, push pending.
+- Windows env ready (2026-12-15): `.venv\` (Python 3.14.10, PySide6 6.11.2), TagStudio source installed editable (9.7.0rc1). `chatlib.py` not started.
 
 ## Open questions
 - **D2:** how `tags.json` identifies tags sharing a name (name + parent, or stored tag id).
@@ -42,11 +43,10 @@ Organize all AI chats (Claude, Perplexity, Character.AI, others; hundreds to tho
 - Adding chats from other platforms (Character.AI etc.).
 
 ## Next steps
-1. Add the `P2_FORCE_STANDIN=1` switch to both test scripts, then run `tests\p2_test.py` and `tests\p2_test2.py`, with real Qt and with the stand-in.
-2. Decide D2; define the three JSON formats.
-3. Write `chatlib.py` (`init`, `add`, `tag`, `untag`, `rename`, `sync`, `check`) from `p2_test.py`. First decide where it lives: in this repo only (run from here) or also copied into the library folder (design §2).
-4. `init` an empty `chat.json` in the library (after user OK).
-5. Skills. First check the old `tag-chats` skill, "Chat tags legend" doc and Claude memory "chat-tags": do they exist, status, purpose (only so they don't clash; they don't shape the new design). Then make `rename-chat`, `tag-chat` and `memory-update` (the chat reviews its own content and proposes thoughtful updates to the Claude memories); write `tag-conventions.md`; retire or replace the old ones.
-6. TagStudio guide/cheatsheet from research (incl. attribute-value idea).
-7. Rename and tag existing chats, one by one.
-8. Later: TagStudio Claude Project (postponed: Projects bugged).
+1. Decide D2; define the three JSON formats.
+2. Write `chatlib.py` (`init`, `add`, `tag`, `untag`, `rename`, `sync`, `check`) from `p2_test.py`. First decide where it lives: in this repo only (run from here) or also copied into the library folder (design §2).
+3. `init` an empty `chat.json` in the library (after user OK).
+4. Skills. First check the old `tag-chats` skill, "Chat tags legend" doc and Claude memory "chat-tags": do they exist, status, purpose (only so they don't clash; they don't shape the new design). Then make `rename-chat`, `tag-chat` and `memory-update` (the chat reviews its own content and proposes thoughtful updates to the Claude memories); write `tag-conventions.md`; retire or replace the old ones.
+5. TagStudio guide/cheatsheet from research (incl. attribute-value idea).
+6. Rename and tag existing chats, one by one.
+7. Later: TagStudio Claude Project (postponed: Projects bugged).

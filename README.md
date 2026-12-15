@@ -2,7 +2,7 @@
 
 A personal project to organize hundreds of AI chats (Claude, Perplexity, Character.AI, others) with **tags instead of folders**, using [TagStudio](https://github.com/TagStudioDev/TagStudio), an open-source, tag-based file organizer.
 
-> **Status: work in progress.** Research and design are done, and the TagStudio calls were tested on Linux (44/44 checks). The Windows run and the main script, `chatlib.py`, are next. See [AI-NOTES.md](AI-NOTES.md) for the current state.
+> **Status: work in progress.** Research and design are done, and the TagStudio calls were tested on Windows and Linux (44/44 checks, with and without Qt). The main script, `chatlib.py`, is next. See [AI-NOTES.md](AI-NOTES.md) for the current state.
 
 ## How it works
 

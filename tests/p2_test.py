@@ -13,10 +13,12 @@ How to run (Python 3.14, matching the installed TagStudio), from the project roo
     pip install --no-deps -e tagstudio-src\\v9.7.0-pr1
     python tests\\p2_test.py
 PySide6 is optional (decision D1 "both"): without it the script uses a stand-in helper.
+To test the stand-in while PySide6 is installed, set P2_FORCE_STANDIN=1 first.
 
 Then run tests\\p2_test2.py (it copies this script's scratch library).
 """
 
+import os
 import shutil
 import sqlite3
 import sys
@@ -45,6 +47,9 @@ def _remove_mnemonic_marker(label: str) -> str:
 
 
 try:
+    # P2_FORCE_STANDIN=1: act as if PySide6 were missing, to test the stand-in path.
+    if os.environ.get("P2_FORCE_STANDIN") == "1":
+        raise ImportError("P2_FORCE_STANDIN=1")
     import PySide6.QtGui  # noqa: F401
     import PySide6.QtWidgets  # noqa: F401
 
