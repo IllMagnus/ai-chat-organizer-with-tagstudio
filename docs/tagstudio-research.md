@@ -73,10 +73,10 @@ Not supported directly. Options at this version:
 - **I2. A3:** **approved**. The script calls TagStudio's own functions (section 8) and contains no database logic of its own.
 - **I3. Version safety:** **approved**. Offline source copy per version, `compat.json`, `check` requires an exact match, an optional online check with the user choosing whether to update, and a fallback to the last working version. Design in section 9.
 - **I4. GUI open while the script writes:** no detection. After any write, the script just **reminds the user to refresh** TagStudio.
-- **I5. Disambiguation:** `tags.json` gets an optional entry naming the one parent that's ticked. Convention: only for generic names that repeat under different topics (Mods, Launcher, Saves).
+- **I5. Disambiguation:** `tags.json` gets an entry naming the one parent that's ticked, for generic names that repeat under different topics (Mods, Launcher, Saves). Since 2026-12-15 required for repeated names (J1, design.md §5).
 - **I6. For the future:** native URL entries (9.8) could replace the `.url` files, and the official CLI (9.9) could replace A3.
 - **D1. Qt import: "both".** Install PySide6 with the script's packages (the normal path). At startup the script tries the real Qt import, and if Qt is missing or broken it registers the stand-in helper and says so (P2-1).
-- **D2.** How `tags.json` identifies tags that share a name: **todo** (P2-4).
+- **D2.** How `tags.json` identifies tags that share a name: **settled 2026-12-15** (F2): readable name + disambiguation plus TagStudio's `ts_id` (design.md §5).
 - **D3.** Section 9 is the agreed **base** for `check` / `compat.json`.
 
 ## 8. P2 results (2026-12-14): TagStudio's own code on a scratch library
@@ -109,7 +109,7 @@ Entry stats come from `tagstudio.core.utils.stat`: `get_date_created`, `get_date
 - **P2-1. One Qt import.** The chain is `alchemy/library.py` → `alchemy/migrations.py` → `i18n/translations.py` → `qt/helpers/mnemonics.py` → `PySide6.QtGui`/`QtWidgets`, only for `remove_mnemonic_marker(label)`, which strips `&` from menu labels. Decision D1 "both": real Qt first, and the stand-in module registered in `sys.modules["tagstudio.qt.helpers.mnemonics"]` as a fallback (the code is in both test scripts). Both paths tested on Windows (2026-12-15). With PySide6 installed, set `P2_FORCE_STANDIN=1` to force the stand-in.
 - **P2-2. Import order.** `tagstudio.core.library.alchemy.library` must be imported **before** `...alchemy.constants`, or SQLAlchemy fails with "expression 'Entry' failed to locate a name".
 - **P2-3. Installing.** The source has to be installed as a package (`pip install --no-deps -e <source dir>`), because TagStudio reads its own version from package metadata (otherwise: `PackageNotFoundError: tagstudio`). Dependencies the core needs: SQLAlchemy, structlog, humanfriendly, ujson, pydantic, toml, platformdirs, wcmatch, semver, typing_extensions, plus PySide6 for the Qt path. None of the media packages. Steps in section 10.
-- **P2-4. Tag names aren't unique.** `add_tag` creates duplicates without complaint, so `chatlib.py` must look tags up before creating them. Generic names like "Mods" return several tags, so the script needs the parent (or a stored TagStudio tag id) to pick the right one. Open question D2.
+- **P2-4. Tag names aren't unique.** `add_tag` creates duplicates without complaint, so `chatlib.py` must look tags up before creating them. Generic names like "Mods" return several tags, so the script needs the parent (or a stored TagStudio tag id) to pick the right one. Settled by D2/F2 (design.md §5).
 - **P2-5. Refresh is safe.** After the script adds entries, TagStudio's own refresh keeps them: no duplicates, nothing unlinked. Extra files in the library root (`chat.json`, `chatlib.py`, `.md`) get indexed too, since `.ts_ignore` is empty.
 - **P2-6. Auto-relink is fragile for us.** A single plain rename followed by a refresh was relinked, with its tags kept. But **every `.url` file is exactly 85 bytes** (all claude.ai chat links are the same length), so the match relies on the modified time alone. Two chats renamed with identical size and time were **not** relinked: they stayed unlinked (test T2b). That's why decision I1 holds.
 - **P2-7. Paths:** see section 5.
@@ -127,33 +127,7 @@ So TagStudio's own guard isn't enough for us: `check` must require an **exact** 
 
 ## 9. Agreed base: `check` and `compat.json` (I3, D3 + user's fallback note)
 
-`compat.json` (in the library folder next to `chatlib.py`; exact format still to define):
-
-```json
-{
-  "app_install_dir": "C:/Users/damor/AppData/Local/Programs/TagStudio",
-  "library_dir": "C:/Users/damor/Desktop/Desktop Archive/AI Chats",
-  "source_root": "C:/Users/damor/Desktop/Desktop Archive/IT/claude/TagStudio/tagstudio-src",
-  "active": "v9.7.0-pr1",
-  "tested": [
-    {
-      "release_tag": "v9.7.0-pr1",
-      "app_version": "9.7.0rc1",
-      "db_version": 502,
-      "source_dir": "v9.7.0-pr1",
-      "result": "ok",
-      "runs": [
-        { "os": "Windows 11", "date": "2026-12-15", "qt": "real",     "p2": "44/44" },
-        { "os": "Windows 11", "date": "2026-12-15", "qt": "stand-in", "p2": "44/44" },
-        { "os": "Linux",      "date": "2026-12-14", "qt": "stand-in", "p2": "44/44" }
-      ]
-    }
-  ],
-  "last_check": { "date": null, "online": null, "latest_release_seen": null }
-}
-```
-
-`tested` keeps every version tested, newest first, so falling back to the last working one is possible.
+The files are defined in [design.md §5, "File formats"](design.md#file-formats-format-1-approved-2026-12-15): `compat.json` holds the tested releases (tracked in the repo), and `settings.json` holds this computer's paths (install folder, library, source root, active release, last check; tracked, plus `settings.example.json`). `tested` keeps every version tested, newest first, so falling back to the last working one is possible.
 
 `chatlib.py check` (standard library only; doesn't import TagStudio, so it can't migrate anything):
 1. **App version:** from the `_internal\tagstudio-<version>.dist-info` folder name in the install folder.
@@ -184,4 +158,4 @@ pip install --no-deps -e "tagstudio-src\v9.7.0-pr1"
 
 Version pins (in `requirements.txt`) come from the source's `pyproject.toml`. When TagStudio updates, recheck them there. `-e` (editable) points at the source copy: to switch versions, run the second `pip install` again with the other folder.
 
-**Re-test after a TagStudio update:** run `tests\p2_test.py`, then `tests\p2_test2.py`, with the new source installed. They build their own scratch libraries next to the scripts and never touch a real library. They only delete folders carrying their `P2_SCRATCH_LIBRARY.txt` marker. Every check should pass. Run them a second time with `P2_FORCE_STANDIN=1` (PowerShell: `$env:P2_FORCE_STANDIN='1'`) to test the stand-in too. Then add the version to `compat.json` → `tested`.
+**Re-test after a TagStudio update:** run `tests\p2_test.py`, then `tests\p2_test2.py`, with the new source installed. They build their own scratch libraries next to the scripts and never touch a real library. They only delete folders carrying their `P2_SCRATCH_LIBRARY.txt` marker. Every check should pass. Run them a second time with `P2_FORCE_STANDIN=1` (PowerShell: `$env:P2_FORCE_STANDIN='1'`) to test the stand-in too. `chatlib.py test` will do both runs and add the version to `compat.json` → `tested` (design.md §5, K3b).

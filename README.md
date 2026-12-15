@@ -27,7 +27,7 @@ The design puts safety first:
 | [CLAUDE.md](CLAUDE.md) | Project rules Claude Code loads automatically in this folder |
 | [tests/](tests/) | `p2_test.py`, `p2_test2.py`: exercise every TagStudio call the script needs, on throwaway scratch libraries. Also the re-test after TagStudio updates. |
 | `requirements.txt` | Python packages for the script and tests |
-| `chatlib.py`, `skills/` | *Planned* |
+| `chatlib.py`, `compat.json`, `settings.json`, `skills/` | *Planned* (formats: [design.md §5](docs/design.md#file-formats-format-1-approved-2026-12-15)) |
 
 Chat ids in the examples are made up.
 
