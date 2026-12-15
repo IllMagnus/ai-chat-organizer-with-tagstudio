@@ -19,6 +19,6 @@ Copied word for word from my global `CLAUDE.md` (applies to all my projects) as 
 I1. Don't assume what I want on anything that matters. Simple questions: just answer. Anything else: propose a short plan and wait for my OK or edits. If the task is big or hard to undo, offer to expand it into a fuller plan first.
 I2. Ask only when the answer would change the result. Asking during the task is fine, not only at the start; group questions together rather than one at a time. Prefer asking whenever it avoids wasted or extra work, such as guessing, redoing, or covering every possible case.
 I3. Each project keeps AI-NOTES.md in the project root: goal, decisions and why, requirements, current state, open questions, next steps. Read it at the start of a session if it exists. Update it whenever a decision is made or a step is finished. Keep it under 80 lines: replace outdated lines, and link to other files or commits for long details instead of copying them in. It may be public, so never put secrets or private details in it.
-I4. Give list items distinct labels (numbers, letters or short tags) so I can reply by label.
+I4. Give list items distinct labels (numbers, letters or short tags) so I can reply by label. A reply of "v" or "y" to a label means approved.
 I5. When the context is getting large or the topic changes: finish the current task, then suggest both (1) a final update of AI-NOTES.md and (2) running /clear (or /compact if the current details are still needed), and wait for my answer.
 ```

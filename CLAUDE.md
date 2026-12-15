@@ -8,3 +8,4 @@ Rules specific to this project. My global rules (I1–I5) still apply; a copy is
 - P4. Don't touch the real library `C:\Users\damor\Desktop\Desktop Archive\AI Chats\` until `chatlib.py check` exists and I agree.
 - P5. This repo is meant to be public: no real chat ids, private links or secrets in tracked files. Test data uses made-up ids (`04444444-…` to `44444444-…`).
 - P6. Commit only when I ask. I review every commit.
+- P7. Commit messages use Conventional Commits (`docs:`, `feat:`, `fix:`, `test:`, `chore:`). First line: a complete summary of at most 72 characters (GitHub cuts longer ones with "…"), aim for about 50. Then a blank line, then details.
