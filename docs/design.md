@@ -41,7 +41,7 @@ Claude runs the script on the user's Windows 11 computer when the chat is linked
 | Library with the chats | `C:\Users\damor\Desktop\Desktop Archive\AI Chats\` |
 | Project folder (these notes, scripts in progress) | `C:\Users\damor\Desktop\Desktop Archive\IT\claude\TagStudio\` |
 | Offline TagStudio source copies | `...\IT\claude\TagStudio\tagstudio-src\<release tag>\`. Current: `tagstudio-src\v9.7.0-pr1\` (made by the user from the release's "Source code (zip)"). **Ignore `tagstudio-src\TagStudio-main\`** (main branch, not the installed release). |
-| Python environment for the script | Proposed: `...\IT\claude\TagStudio\.venv\` (Python 3.14). Not created yet; see research §10. |
+| Python environment for the script | `...\IT\claude\TagStudio\.venv\` (Python 3.14.10), set up 2026-12-15; see research §10. |
 
 Ignore `external scripts\` in the TagStudio install folder: it's unrelated.
 
@@ -101,7 +101,7 @@ Ignore `external scripts\` in the TagStudio install folder: it's unrelated.
 | `AI-NOTES.md` | file | Hub: goal, decisions (short), state, open questions, next steps | Active |
 | `docs/design.md` (this file) | file | Full decisions, alternatives, file specs, history | Active |
 | `docs/tagstudio-research.md` | file | TagStudio facts, P2 results, `check` base, Windows setup | Active (raw material for the TagStudio guide) |
-| `tests/p2_test.py`, `tests/p2_test2.py` | scripts | Examples of every TagStudio call; re-test after TagStudio updates. Build their own scratch libraries, never touch a real one. | 44/44 in Claude's Linux workspace; not yet run on Windows |
+| `tests/p2_test.py`, `tests/p2_test2.py` | scripts | Examples of every TagStudio call; re-test after TagStudio updates. Build their own scratch libraries, never touch a real one. | 44/44 on Windows (real Qt and stand-in) and Linux (stand-in) |
 | `tagstudio-src\<tag>\` | folder | Offline TagStudio source per release (local; not in the repo, see README) | `v9.7.0-pr1` present |
 | `chat.json` | file | Master list: one entry per chat | To create (empty) |
 | `tags.json` | file | Tag registry: names, aliases, shortened names, parents, disambiguation, categories; kept in step with TagStudio | To define (open: D2) |
@@ -227,8 +227,6 @@ Tag a thing, then tag the tag (photo → "years old" → tagged "42" and "adult"
 - Exact formats of `chat.json`, `tags.json`, `compat.json`.
 - Whether `tags.json` or TagStudio is the master for tags, and how they stay in step.
 - First tag set in TagStudio's format (old tags below are a starting point).
-- Is Python 3.14 installed on the user's computer? Where the script's environment goes (proposed: project folder `.venv`).
-- Real-Qt import path (D1) and both test scripts: not yet run on Windows.
 - How to add chats from other platforms (Character.AI etc.).
 
 ## 9. Reference data
