@@ -8,6 +8,29 @@ Read together with:
 
 Where older material (including `start context\`, the "Chat tags legend" doc and the old `tag-chats` skill) disagrees with `AI-NOTES.md` or this file, those win.
 
+## 0. Index
+
+<!-- Keep this list in step with the headings below (R7). Anchors follow GitHub's rules: lowercase, punctuation removed, spaces become "-". -->
+
+- [1. Goal](#1-goal)
+- [2. How it will work](#2-how-it-will-work)
+- [3. Locations](#3-locations-users-windows-11-computer)
+- [4. Decisions (and why)](#4-decisions-and-why)
+  - [Alternatives considered and rejected](#alternatives-considered-and-rejected)
+- [5. Files, scripts and skills](#5-files-scripts-and-skills)
+  - [Details: what each one contains and how it's used](#details-what-each-one-contains-and-how-its-used)
+  - [File formats](#file-formats-format-1-approved-2026-12-15)
+  - [Build plan](#build-plan-approved-2026-12-17)
+- [6. Limits, risks and safety](#6-limits-risks-and-safety)
+- [7. TagStudio: summary](#7-tagstudio-summary-details-in-tagstudio-researchmd)
+  - [Attribute-value tags](#attribute-value-tags-users-idea-from-a-youtube-video-about-tagstudio)
+- [8. Open questions](#8-open-questions)
+- [9. Reference data](#9-reference-data)
+  - [Old title tags](#old-title-tags-starting-point-for-the-new-tag-set)
+  - [Example chats](#example-chats-for-testing)
+- [10. History](#10-history)
+  - [Ideas for later](#ideas-for-later)
+
 ## 1. Goal
 
 Organize all AI chats (Claude, Perplexity, Character.AI, others), scaling to hundreds or thousands, with tags instead of folders, using **TagStudio**. Later the same system may cover other things too.
@@ -17,6 +40,7 @@ Organize all AI chats (Claude, Perplexity, Character.AI, others), scaling to hun
 ```
 AI Chats/                     ← TagStudio library (opened in TagStudio)
 ├─ .TagStudio/                ← TagStudio's database, backups, settings, .ts_ignore (made by TagStudio)
+├─ .chatlib/                  ← chatlib's lock file and backups (listed in .ts_ignore)
 ├─ chat.json                  ← master list of chats
 ├─ tags.json                  ← tag registry
 ├─ tag-conventions.md         ← human rules for picking tags and titles
@@ -27,7 +51,11 @@ AI Chats/                     ← TagStudio library (opened in TagStudio)
 Script folder (this repo in 1.0; a release download later, L2)
 ├─ chatlib.py                 ← the script
 ├─ compat.json                ← tested TagStudio versions (tracked, shipped)
-└─ settings.json              ← this computer's paths (tracked; plus settings.example.json)
+├─ settings.json              ← this computer's settings (tracked; plus settings.example.json)
+├─ state.json                 ← this computer's state: last check, fallback (git-ignored)
+├─ .venvs/<release>/          ← one Python environment per TagStudio release (git-ignored)
+├─ tagstudio-src/<release>/   ← offline TagStudio source per release (git-ignored)
+└─ dev-libraries/dev-<n>/     ← fake libraries for development; --dev uses dev-1 (git-ignored)
 ```
 
 1. In a chat, the user asks Claude to **rename** it (`rename-chat` skill) and to **add/tag** it (`tag-chat` skill).
@@ -44,8 +72,9 @@ Claude runs the script on the user's Windows 11 computer when the chat is linked
 | Library with the chats | `C:\Users\damor\Desktop\Desktop Archive\AI Chats\` |
 | Project folder (these notes, scripts in progress) | `C:\Users\damor\Desktop\Desktop Archive\IT\claude\TagStudio\` |
 | Offline TagStudio source copies | `...\IT\claude\TagStudio\tagstudio-src\<release tag>\`. Current: `tagstudio-src\v9.7.0-pr1\` (made by the user from the release's "Source code (zip)"). **Ignore `tagstudio-src\TagStudio-main\`** (main branch, not the installed release). |
-| Python environment for the script | `...\IT\claude\TagStudio\.venv\` (Python 3.14.10), set up 2026-12-15; see research §10. |
-| Script settings | `settings.json` next to `chatlib.py` holds the paths above and the active release (G3, K1); `compat.json` beside it lists tested releases. |
+| Python environments for the script | One per TagStudio release: `...\IT\claude\TagStudio\.venvs\<release>\` (Q3-b), built by `chatlib.py test` (M6). Until M1 replaces it: `.venv\` (Python 3.14.10, set up 2026-12-15; research §10). |
+| Fake libraries for development | `...\IT\claude\TagStudio\dev-libraries\dev-1\` (used by `--dev`), `dev-2\`, … (git-ignored; R1, R6). The `dev-` prefix matters: TagStudio's Open Recent menu shows only a library folder's own name. Throwaway test libraries: `tests\scratch\` (R4). |
+| Script settings | `settings.json` next to `chatlib.py` holds the paths above and the active release (G3, K1); `compat.json` beside it lists tested releases; `state.json` (git-ignored) holds this computer's state (C6-a). |
 
 Ignore `external scripts\` in the TagStudio install folder: it's unrelated.
 
@@ -65,7 +94,7 @@ Ignore `external scripts\` in the TagStudio install folder: it's unrelated.
 | Filling `chat.json` | Start empty. Each chat adds itself, with its link and info, when the user asks inside it. | No bulk import needed. Other platforms decided later. |
 | Disambiguation | In `tags.json`, `disambiguation` names **one** parent (TagStudio allows only one; the UI shows it as a tick). **Required when tags share a name** (Mods, Launcher, Saves), enforced by the script; not needed for unique names (J1). | Display becomes e.g. `Mods (VS)`, using the parent's shortened name, so repeated tags can't be confused when picking them, and chats can name them uniquely (F3). |
 | Skills | Separate `rename-chat` and `tag-chat` | Different jobs; often one without the other. Both can run on one request. |
-| Version safety | `chatlib.py check` + `compat.json` + an **offline source copy per TagStudio release**. `check` reads the app, source and library versions without importing TagStudio and requires an **exact** match. When online, it also looks for newer releases and the user chooses whether to update. If a new version fails its re-test, the user is asked whether to fall back to the last working one. After a TagStudio update, `check` offers to switch `active` (`settings.json`) to the new release, only once `chatlib.py test` has passed and recorded it (K2a, K3b). Design: research §9 (agreed base) and §5 here. | Opening a library with different TagStudio code silently upgrades it (older DB) or writes to it with older code (newer minor DB): tested. Offline copy keeps it working without internet. |
+| Version safety | `chatlib.py check` + `compat.json` + an **offline source copy per TagStudio release**. `check` reads the app, source and library versions without importing TagStudio and requires an **exact** match. When online, it also looks for newer releases and the user chooses whether to update. If a new version fails its re-test: a fallback is offered when the library's database version is unchanged, writes are blocked when it changed (Q2, row below). After a TagStudio update, `check` offers to switch `active` (`settings.json`) to the new release, only once `chatlib.py test` has passed and recorded it (K2a, K3b). Design: research §9 (agreed base) and §5 here. | Opening a library with different TagStudio code silently upgrades it (older DB) or writes to it with older code (newer minor DB): tested. Offline copy keeps it working without internet. |
 | Qt dependency (D1) | **Both**: install PySide6 with the script's packages; at startup try real Qt, and if it's missing or broken use a small stand-in helper and say so. | TagStudio's core imports Qt once, for a helper that strips `&` from menu labels. Real Qt = TagStudio's code unchanged; the stand-in = works without Qt. |
 | TagStudio open while the script writes | No detection. After each write the script **reminds the user to refresh** TagStudio. | User's choice; simple. Refresh after script writes is safe (tested). |
 | Where the work happens | Research/tests (P1, P2) done in the Claude app; **writing `chatlib.py` in Claude Code** on the user's computer | Claude Code works directly in the Windows folders and runs Python there. |
@@ -74,6 +103,16 @@ Ignore `external scripts\` in the TagStudio install folder: it's unrelated.
 | Old legend doc | Retire, or cut down to `tag-conventions.md` | Its tag table would duplicate `tags.json`. |
 | Duplicate sticker chat | Not archived | User's choice. |
 | For the future | Watch TagStudio's native URL entries (9.8) and official CLI (9.9) | Could replace the `.url` files and A3. |
+| Development and tests (R1–R4, R6, 2026-12-17) | Only on fake libraries in the project folder: `dev-libraries\dev-1\` (picked with `--dev`; more as `dev-2\`, … via `--library`) and pytest's `tests\scratch\` (marker-file rule, like P2). `library_dir` stays empty until go-live (step G), so a command without `--dev` or `--library` can't reach the real library. | The real library is touched only after `check` exists and the user agrees (P4); a forgotten flag must not reach it. |
+| chatlib's files inside a library (S4ua, C5, 2026-12-17) | A `.chatlib\` folder in the library root: lock file and backups. `init` adds `.chatlib` to `.ts_ignore`; `check` warns if the line is missing. | Clearly ours; survives deleting or rebuilding `.TagStudio\` (exactly when backups matter); independent of TagStudio's folder layout (a separate data folder is planned for 9.7.x). |
+| Backups until AI-NOTES L4 is settled (C5i, 2026-12-17) | Before each write: the database (SQLite's backup method, as TagStudio's own backup uses), `chat.json` and `tags.json` into `.chatlib\backups\<time>\`. Nothing is deleted. | How many to keep, what to include and where is an open question for after 1.0. |
+| This computer's state (C6-a, 2026-12-17) | `state.json` next to `chatlib.py`, git-ignored: `last_check` and the fallback confirmation (Q2). | `settings.json` is tracked; writing `last_check` there would change it on nearly every run. |
+| Python environments (Q3-b, R5, 2026-12-17) | One venv per TagStudio release, `.venvs\<release>\`. `chatlib.py test` builds it from that release's own package pins. `chatlib.py` starts under any Python 3.14 and restarts itself in the active release's venv for TagStudio work. | Releases never share packages; switching or falling back only changes `active`, reinstalls nothing and works offline. |
+| Failed re-test of a new release (Q2, 2026-12-17) | Library database version unchanged → `check` offers to keep using the last working release, also before the new one is tested (Q2-when); confirmed once per app + database version (`state.json`), then a warning on every run (Q2-a). Database version changed → writes blocked until the script is fixed; `check` prints the manual way back (old app + TagStudio's pre-upgrade backup) but never does it (Q2-b). Both end when the new release passes `test` and becomes `active`. | Old code must never write a newer database. A same-database fallback is "probably safe, but untested" (research §9), so it's an explicit opt-in. |
+| Tags chatlib doesn't manage (C4, 2026-12-17) | Favorite, Archived and any tag not in `tags.json` are never removed from chats, only noted; W1 covers `tags.json` tags only. Bringing them in: after 1.0 (AI-NOTES L1). | Otherwise every Favorite set in TagStudio would stop the next write. |
+| Extra commands (C1–C3, 2026-12-17) | `newtag` (C1; `edittag` / `deltag` later), `field` (C2), `remove` (C3) | `tags.json` and `chat.json` are written only by `chatlib.py`, so every change needs a command. `remove` also resets test data. |
+| Script structure (S1–S6, 2026-12-17) | One file; `check` standard library only; one shared routine for all writes with `--dry-run`; fixed write order; exit codes; Windows file-name rules marked in the code. Details in §5. | Simple to run and to test; the same logic behind every command. |
+| chatlib's own tests (C7, 2026-12-17) | pytest | Standard and readable on GitHub; the P2 scripts stay as they are. |
 
 ### Alternatives considered and rejected
 
@@ -97,6 +136,11 @@ Ignore `external scripts\` in the TagStudio install folder: it's unrelated.
 | Qt dependency | Only Qt, or only the stand-in | "Both" keeps TagStudio's code unchanged when possible and still runs without Qt. |
 | GUI while writing | Detecting whether TagStudio is open | User's choice: a refresh reminder is enough. |
 | Title format | `Main topic - subtopics` | Brackets stand out more and search more exactly. |
+| Lock and backups | Inside `.TagStudio\` | Lost when `.TagStudio\` is deleted to rebuild a library; tied to TagStudio's own folder layout. |
+| `last_check` | In `settings.json`, written every run (C6-c) or only on a new release (C6-b) | The tracked file would change constantly, or there'd be no date for the once-a-day online lookup. |
+| Python environments | One shared `.venv\` with the new source swapped in for `test` (Q3-a); pointing Python at the source folder without installing it | Shared packages: a fallback would run old code on new packages. TagStudio reads its own version from install metadata (P2-3). |
+| Failed re-test | No fallback at all (Q2-c) | Blocks all writes even when the database is unchanged. |
+| Folder layout | Big rearrangement, e.g. all local folders under one `local\` | Would change paths across most docs for little gain. |
 
 ## 5. Files, scripts and skills
 
@@ -111,10 +155,14 @@ Ignore `external scripts\` in the TagStudio install folder: it's unrelated.
 | `tags.json` | file | Tag registry: names, aliases, shortened names, parents, disambiguation, categories; kept in step with TagStudio | Format 1 defined |
 | `tag-conventions.md` | file | Human rules: how to pick tags, title format. No tag list. | To write |
 | `compat.json` | file | Tested TagStudio releases (app, DB, source dir, result, runs); no personal paths, tracked in the repo | Format 1 defined |
-| `settings.json` | file | This computer's setup: library folder, TagStudio install, source root, active release, last check. Tracked, plus `settings.example.json` (G3) | Format 1 defined |
+| `settings.json` | file | This computer's setup: library folder (empty until go-live), fake library, TagStudio install, source root, active release. Tracked, plus `settings.example.json` (G3) | Format 1 defined; to create (M1) |
+| `state.json` | file | This computer's state: last check, fallback confirmation (C6-a). Git-ignored | To create (M1) |
 | `chats/*.url` | generated | One shortcut per chat | Made by script |
 | `.TagStudio/` | generated | TagStudio's database, backups, settings, `.ts_ignore` (empty) | Made by TagStudio |
-| `chatlib.py` | script | Commands: `init`, `add`, `tag`, `untag`, `rename`, `sync`, `check`, `test` | To write (in Claude Code) |
+| `.chatlib/` | generated | chatlib's lock file and backups, in each library; listed in `.ts_ignore` | Made by `init` (M2) |
+| `chatlib.py` | script | Commands: `init`, `add`, `tag`, `untag`, `rename`, `field`, `remove`, `newtag`, `sync`, `check`, `test` | To write in milestones M1–M7 ("Build plan" below) |
+| `.venvs/<release>/` | folder | One Python environment per TagStudio release (Q3-b); git-ignored | `v9.7.0-pr1` built in M1 (replaces `.venv/`) |
+| `dev-libraries/` | folder | Fake libraries for development and manual tests: `dev-1/` (used by `--dev`), `dev-2/`, … (R1, R6); git-ignored | `dev-1/` made in M3 |
 | `rename-chat` | skill | Retitles the current chat as `[Main topic] session subtopics` | To make; kept in the repo (`skills/`) to show the whole workflow |
 | `tag-chat` | skill | Runs `check`, then adds/tags the current chat via `chatlib.py` | To make (replaces `tag-chats`); kept in the repo (`skills/`) |
 | `tag-chats` | skill (old) | Title-tag version, proposed 2026-12-11 (local Claude setup, not in the repo) | Outdated; review/replace. Delete `chat-tags` too if it was saved. |
@@ -122,7 +170,7 @@ Ignore `external scripts\` in the TagStudio install folder: it's unrelated.
 | TagStudio guide | file | How to use TagStudio to its full potential | To write (from `tagstudio-research.md`) |
 | Claude memory "chat-tags" | memory | Short pointer to this system (local Claude setup, not in the repo) | Update when decisions are final |
 
-Library files (`chat.json`, `tags.json`, `tag-conventions.md`, `chats/`, `.TagStudio/`) live in the user's library folder, not in this repo. The repo will ship only examples of them. `compat.json` and `settings.json` live next to `chatlib.py` (G3).
+Library files (`chat.json`, `tags.json`, `tag-conventions.md`, `chats/`, `.TagStudio/`, `.chatlib/`) live in the user's library folder, not in this repo. The repo will ship only examples of them. `compat.json`, `settings.json` and `state.json` live next to `chatlib.py` (G3, C6-a).
 
 Possible later: bundle the skills into one plugin.
 
@@ -136,11 +184,12 @@ Possible later: bundle the skills into one plugin.
 
 **`tags.json`: tag registry**
 - Contents: one entry per tag, mirroring TagStudio's tag model: `name`, `shorthand` (UI: "shortened name"), `aliases`, `parents`, `disambiguation` (one parent or none), `category` (later maybe color, hidden).
-- Used by: `chatlib.py` to create missing tags in TagStudio with the right parents and aliases, and to reject unknown tags (typos) unless the user agrees to add them.
+- Used by: `chatlib.py` to create missing tags in TagStudio with the right parents and aliases, and to reject unknown tags (typos). New tags are added with `newtag` (C1), only after the user agrees.
 - **D2 (settled, F2, 2026-12-15):** TagStudio tag names aren't unique (two `Mods` tags can exist), so each entry stores both the readable `name` + disambiguating parent and TagStudio's tag id `ts_id`. The script uses `ts_id`; if ids no longer match (library rebuilt), it re-finds tags by name + parent and rewrites the ids.
 - **Master (F1, 2026-12-15):** `tags.json`. In 1.0, tag edits made in TagStudio's window are not read back, but `check` compares via `ts_id` (F1b), so `sync` never silently overwrites them. **W1 (2026-12-15), two levels:**
   - A write that would overwrite a difference (tag renamed, aliases/parents changed or tag deleted in TagStudio; chat tagged/untagged there) **stops before writing**, shows both sides, and offers: **keep TagStudio's** (the user copies it into `tags.json` / `chat.json` by hand; the write waits until a re-run of the comparison is clean), **overwrite with `tags.json`** (recommended), or **cancel** (write nothing, exit).
   - Harmless differences (a tag that exists only in TagStudio) print a short note and the write goes on.
+  - Tags chatlib doesn't manage (TagStudio's Favorite and Archived, any tag not in `tags.json`) are never removed from chats, only noted: W1 covers `tags.json` tags only (C4, 2026-12-17).
   - The script runs non-interactively when Claude starts it, so "stop" = exit with a report and a distinct exit code; the choice is passed on the re-run (e.g. `--overwrite`). Exact flags: when writing `chatlib.py`. Reading them back: later (AI-NOTES L1).
 
 **`tag-conventions.md`: rules for humans and Claude**
@@ -153,23 +202,36 @@ Possible later: bundle the skills into one plugin.
 - Used by: `chatlib.py check`. Written by `chatlib.py test` (K3b): a release is added only after both P2 test scripts pass with it.
 
 **`settings.json`: this computer's setup (G3, 2026-12-15)**
-- Contents: library folder, TagStudio install folder, source root, active release, last check. Next to `chatlib.py`, tracked in the repo together with `settings.example.json` (a template with placeholder paths for other users, L2).
-- `--library <folder>` overrides the library for one run (e.g. tests on scratch libraries). No environment variables.
+- Contents: library folder (empty until go-live), fake library for development, TagStudio install folder, source root, active release. Relative paths count from `chatlib.py`'s folder. Next to `chatlib.py`, tracked in the repo together with `settings.example.json` (a template with placeholder paths for other users, L2). `last_check` lives in `state.json` (C6-a).
+- `--library <folder>` overrides the library for one run; `--dev` uses the fake library instead (R2). No environment variables.
+
+**`state.json`: this computer's state (C6-a, 2026-12-17)**
+- Contents: `last_check` (date, whether GitHub could be reached, newest release seen) and the fallback confirmation (Q2-a). Exact layout: M1.
+- Next to `chatlib.py`, git-ignored, written by `check`. Keeps the tracked `settings.json` from changing on every run.
+
+**`.chatlib/`: chatlib's folder in each library (2026-12-17)**
+- Lock file (one write at a time, S4) and `backups/<UTC time>/`: the database (SQLite's backup method, as TagStudio's own backup uses), `chat.json` and `tags.json`, made before each write. Nothing is deleted until AI-NOTES L4 is settled (C5i).
+- `init` adds `.chatlib` to `.TagStudio/.ts_ignore`, because TagStudio by itself skips only `.TagStudio/` and a few system folders; `check` warns if the line is missing. TagStudio's database upgrades never empty `.ts_ignore` (checked in its source).
 
 **`chats/*.url`: one shortcut per chat**
 - Contents: a standard Windows internet shortcut: `[InternetShortcut]` + `URL=<chat url>`, CRLF line endings.
-- Name: title + `__` + first 8 characters of the id, e.g. `[Vintage Story] KeyLock fork cleanup__04444444.url`. Characters Windows doesn't allow in file names (`\ / : * ? " < > |`) are replaced. Brackets are fine (tested).
+- Name: title + `__` + first 8 characters of the id, e.g. `[Vintage Story] KeyLock fork cleanup__04444444.url`. Characters Windows doesn't allow in file names (`\ / : * ? " < > |`) are replaced with `_`, and the title part is capped at about 120 characters (S6). Brackets are fine (tested).
 - Made, renamed and removed by `sync` / `rename`; never edited by hand.
 
 **`chatlib.py`: the command-line script (Python 3.14, Windows 11)**
-- `init`: create an empty `chat.json` and `tags.json` in the library if missing, and `settings.json` if missing.
+- `init`: create `chats/`, an empty `chat.json` and `tags.json`, and `.chatlib/` with its `.ts_ignore` line in the library if missing (never overwrites anything), and `settings.json` if missing. If the folder has no TagStudio library yet, create one through TagStudio's own code (used for the dev libraries).
 - `add`: add a chat entry (id, platform, title, url, tags, fields).
 - `tag` / `untag`: change a chat's tags in `chat.json` and TagStudio.
 - `rename`: change a chat's title, rename its `.url` file and update the TagStudio entry so tags are kept.
+- `field`: set or remove a chat's fields (C2).
+- `remove`: take a chat out of `chat.json`, delete its `.url` file and its TagStudio entry; stops (W1) if the entry has tags or fields added in TagStudio (C3). Also resets test data.
+- `newtag`: add a tag to `tags.json` (name, shorthand, aliases, parents, disambiguation, category) and create it in TagStudio (C1). `edittag` / `deltag` later: renaming a tag must rewrite every reference to it.
 - `sync`: make TagStudio and the `.url` files match `chat.json` (create, rename, retag, remove).
-- `check`: compare app, source and library versions (research §9); stop on mismatch. After a TagStudio update it offers to switch `active` (K2a, below). Plain Python, standard library only: no AI needed; a skill only runs it and passes on its report.
-- `test` (K3b, 2026-12-15): runs `p2_test.py` and `p2_test2.py` twice (real Qt, then stand-in) against the source copy, reads its app and DB version, and only if all four runs pass adds or updates that release in `compat.json` → `tested` (with `runs`). Any failure: writes nothing, shows the failures. The test scripts stay standalone. After an update: `check` stops → get the source copy → `test` → `check --set-active` (K2a).
-- Every write command: runs `check`, backs up `.TagStudio/`, writes through TagStudio's own Python code (A3), then reminds the user to refresh TagStudio.
+- `check`: compare app, source and library versions (research §9); stop on mismatch. After a TagStudio update it offers to switch `active` (K2a, below). Plain Python, standard library only: no AI needed; a skill only runs it and passes on its report. Also confirms `.venvs/<active>/` has the active source installed (pip's install record), warns if `.ts_ignore` lacks `.chatlib`, handles a failed re-test (Q2), and looks online for new releases at most once a day.
+- `test` (K3b, 2026-12-15; Q3-b, 2026-12-17): builds `.venvs/<release>/` if missing (Python 3.14, the core packages at the versions that release's own `pyproject.toml` pins, the source installed editable), then runs `p2_test.py` and `p2_test2.py` twice in it (real Qt, then stand-in), reads its app and DB version, and only if all four runs pass adds or updates that release in `compat.json` → `tested` (with `runs`). Any failure: writes nothing, shows the failures. The test scripts stay standalone. After an update: `check` stops → get the source copy → `test` → `check --set-active` (K2a).
+- Every write command (S4): `check` → lock → backup (`.chatlib/backups/`) → `.url` files → TagStudio, through its own Python code (A3) → JSON files (temp file, then swapped in) → unlock → reminder to refresh TagStudio.
+- Structure (S1–S3, S5, 2026-12-17): one file; its functions are importable, so tests call them directly, and the command line is a thin layer on top. `check` uses only the standard library; TagStudio is loaded only after `check` passes, in the active release's venv (`chatlib.py` starts under any Python 3.14 and restarts itself there). One shared routine does all TagStudio work: it compares the JSON files with TagStudio (by `ts_id`) and with the files on disk, lists the actions and W1 conflicts, then applies them. `sync` runs it on everything, the other commands on one chat; `--dry-run` prints the actions without writing. Exit codes: 0 OK, 1 error, 2 bad command, 3 `check` stopped, 4 W1 conflict, 5 locked.
+- File names (S6): characters Windows forbids become `_`, and the title part is capped at about 120 characters; the code marks these rules with a `# Windows:` comment.
 - Starting point: the import block (Qt "both"), import order and calls in `p2_test.py`.
 
 **`rename-chat` skill**
@@ -187,7 +249,7 @@ Possible later: bundle the skills into one plugin.
 
 ### File formats (format 1, approved 2026-12-15)
 
-Common to all four: UTF-8, 2-space indent, written only by `chatlib.py` (written to a temp file, then swapped in, so a crash can't leave half a file). Each starts with `"format": 1` (F4): the layout version of *our* file, independent of TagStudio's DB version. A newer layout = higher number; `chatlib.py` converts (after a backup) or stops with a clear message.
+Common to all of them (`state.json` too): UTF-8, 2-space indent, written only by `chatlib.py` (written to a temp file, then swapped in, so a crash can't leave half a file). Each starts with `"format": 1` (F4): the layout version of *our* file, independent of TagStudio's DB version. A newer layout = higher number; `chatlib.py` converts (after a backup) or stops with a clear message.
 
 **Tag references (F3).** Everywhere a tag is named (`chat.json` → `tags`, `tags.json` → `parents`, `disambiguation`), its **display form** is used, the way TagStudio shows it: `name`, or `name (X)` when the tag has a disambiguating parent, where X is that parent's shorthand, or its name if it has none (checked in `tag_cache.py`). Display forms must be unique in `tags.json`; the script refuses a file where two tags show the same. **J1 (2026-12-15):** so tags that share a name (two `Mods`) must each have a `disambiguation` (`Mods (VS)`, `Mods (Minecraft)`), and the script enforces it. Unique names don't need one.
 
@@ -277,25 +339,44 @@ Not in format 1: colour, icon, hidden, category exclusions. Planned after 1.0 (A
 ```json
 {
   "format": 1,
-  "library_dir": "C:/Users/damor/Desktop/Desktop Archive/AI Chats",
+  "library_dir": null,
+  "dev_library_dir": "dev-libraries/dev-1",
   "app_install_dir": "C:/Users/damor/AppData/Local/Programs/TagStudio",
-  "source_root": "C:/Users/damor/Desktop/Desktop Archive/IT/claude/TagStudio/tagstudio-src",
-  "active": "v9.7.0-pr1",
-  "last_check": { "date": null, "online": null, "latest_release_seen": null }
+  "source_root": "tagstudio-src",
+  "active": "v9.7.0-pr1"
 }
 ```
 
-- Next to `chatlib.py`. Paths use `/` (Python accepts them on Windows; no `\\` escaping in JSON).
+- Next to `chatlib.py`. Paths use `/` (Python accepts them on Windows; no `\\` escaping in JSON). Relative paths count from `chatlib.py`'s folder (R2).
+- `library_dir`: `null` until go-live (step G), then `C:/Users/damor/Desktop/Desktop Archive/AI Chats`. While it's `null`, write commands without `--dev` or `--library` refuse to run (R3).
+- `dev_library_dir`: the fake library picked with `--dev` (R1, R2, R6). Other dev libraries (`dev-libraries/dev-2`, …) are reached with `--library`. Their names keep the `dev-` prefix because TagStudio's Open Recent menu shows only the folder's own name.
 - `active`: release tag in use; must be in `compat.json` → `tested` (K1, 2026-12-15). **K2a (2026-12-15):** if the installed app differs from `active`, `check` stops and looks the new version up in `tested`:
   - Tested (and its source folder present): offers the switch; re-run with `--set-active` (flag name final when writing `chatlib.py`) writes the new `active`, then the normal checks run again.
   - Not tested: lists the steps (get the source copy, run the P2 tests, add the release to `tested`), then offers the switch. Never switches to an untested version.
+  - Until the new version is tested, or if its test fails: Q2 (§4). Same library DB version → keep using `active` after a one-time confirmation (stored in `state.json`), with a warning on every run; DB version changed → writes blocked, manual way back printed.
   - The library DB version is still checked on its own rule (research §9).
-- `last_check`: written by `check` (date, whether it could go online, newest release it saw).
-- `--library <folder>` overrides `library_dir` for one run.
+- `last_check` lives in `state.json` (C6-a), so this tracked file changes only with real settings.
+- `--library <folder>` overrides `library_dir` for one run; `--dev` uses `dev_library_dir` instead.
+
+### Build plan (approved 2026-12-17)
+
+Each milestone starts with a short detailed plan for the user's OK and ends in one commit the user reviews. Everything runs on `dev-libraries/` and `tests/scratch/` only.
+
+| Step | Contents |
+| --- | --- |
+| M1 | Command skeleton; `settings.json`, `settings.example.json`, `state.json`, `compat.json`; `check`. `.venvs/v9.7.0-pr1/` built by hand first (replaces `.venv/`). |
+| M2 | Loading, checking and saving `chat.json` / `tags.json` (display forms, J1, …); `init`, including `.chatlib/` and its `.ts_ignore` line. |
+| M3 | TagStudio layer: Qt "both" import, restart into the active venv, lock, backups, `.url` files; `init` creating a TagStudio library when the folder has none (`dev-libraries/dev-1/`); P2 tests extended with the calls chatlib adds, their scratch folders moved to `tests/scratch/`. |
+| M4 | Shared routine, W1, `sync`. |
+| M5 | `add`, `tag`, `untag`, `rename`, `newtag`, `field`, `remove`. |
+| M6 | `test` building release venvs itself (Q3-b); Q2; what `requirements.txt` becomes. |
+| M7 | README usage section, docs. |
+| G | Go-live, each part with the user's OK (P4): read-only `check` on the real library, set `library_dir`, `init` there. |
 
 ## 6. Limits, risks and safety
 
-- **Back up `.TagStudio/` before every write.** TagStudio is alpha (and the installed version is a pre-release).
+- **Back up before every write** (`.chatlib/backups/`: database, `chat.json`, `tags.json`; C5i). TagStudio is alpha (and the installed version is a pre-release).
+- **Development and tests never use the real library**: only `dev-libraries/` and `tests/scratch/`; `library_dir` stays empty until go-live (R1–R4, R6).
 - **`check` before every write**, without importing TagStudio: exact match of app, source and library versions, or stop.
 - **Never open the real library with TagStudio code of another version**: it migrates the database (older) or writes with older code (newer minor). Tested.
 - **Python 3.14** is required for the script (TagStudio's requirement). TagStudio's bundled Python can't be used for scripts.
@@ -323,8 +404,7 @@ Tag a thing, then tag the tag (photo → "years old" → tagged "42" and "adult"
 ## 8. Open questions
 
 - First tag set in TagStudio's format (old tags below are a starting point).
-- `chatlib.py test`: how the new source copy gets imported (reinstall it into `.venv\` or point Python at it for that run only); decide when writing `chatlib.py`.
-- `check`: on a failed re-test of a new version, offer a fallback to the last working one (to design).
+- Backups: how many to keep, what to include, where (after 1.0; AI-NOTES L4). Until then: C5i (§4).
 - How to add chats from other platforms (Character.AI etc.).
 
 ## 9. Reference data
@@ -356,10 +436,11 @@ From `start context\log.md`. Later history: git commits.
 - **2026-12-12 → 2026-12-14** (chat ID 2026-12-12 16:46, Claude app): P1 researched TagStudio v9.7.0-pr1 → `tagstudio-research.md`. P2 ran TagStudio's own core functions on a scratch library (44/44 in Claude's Linux workspace). Decided I1–I6 and D1–D3. User made the offline source copy `tagstudio-src\v9.7.0-pr1\` and emptied `.ts_ignore` in all libraries.
 - **2026-12-14** (Claude Code): moved to `AI-NOTES.md` as hub + `docs/` + `tests/`, git repo meant to be public (GPL-3.0; README, requirements, made-up test ids). `start context\` kept read-only and local as the original snapshot.
 - **2026-12-15** (Claude Code): Windows `.venv\` set up; P2 tests 44/44 on Windows with real Qt and with the stand-in. Decided F1–F4, W1, H1, J1, G1, G3, K1, K2a, K3b; file formats approved (format 1, §5).
+- **2026-12-17** (Claude Code, session 3): `chatlib.py` plan approved: extra commands (C1–C3), unmanaged tags (C4), pytest (C7); fake libraries for development (R1–R4, R6); `.chatlib/` folder and interim backups (S4ua, C5, C5i); `state.json` (C6-a); one venv per release (Q3-b, R5); failed re-test handling (Q2); structure S1–S6; build plan M1–M7 + go-live G (§5); index at the top (§0, R7).
 
 ### Ideas for later
 
-- **After 1.0 (planned, AI-NOTES L1, L2):** edit tags and tag chats in TagStudio's window too, with `sync` reading the changes back (F1, F1a); a public release anyone can download and install, where the library works without this repo (F5).
+- **After 1.0 (planned, AI-NOTES L1–L4):** edit tags and tag chats in TagStudio's window too, with `sync` reading the changes back (F1, F1a), including tags chatlib doesn't manage yet (C4); a public release anyone can download and install, where the library works without this repo (F5); tag colour, icon and hidden flag in `tags.json` (L3); backups (L4).
 - Sync the list from a personal Oracle Cloud (OCI) server.
 - Extend the system beyond chats to other things.
 - Bundle the skills into one plugin if they grow.

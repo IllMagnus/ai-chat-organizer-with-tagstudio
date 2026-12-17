@@ -140,9 +140,9 @@ The files are defined in [design.md §5, "File formats"](design.md#file-formats-
    - App ≠ source but DB equal → **ask** the user (probably safe, but untested).
 5. **Online (optional):** look up the latest TagStudio release on GitHub, including pre-releases (the user runs a pre-release). If it's newer than the app, tell the user and let them choose: update now (download that release's "Source code (zip)", unzip as `tagstudio-src\<tag>\`, reinstall it into the venv, re-test) or keep using the offline copy.
 6. **Offline:** skip step 5 and say so.
-7. **Todo (user's note):** if a re-test of a new version fails, ask whether to fall back to the last working version and fix the script later.
+7. **Failed re-test (user's note; designed 2026-12-17 as Q2, design.md §4):** library DB version unchanged → fall back to the last working version after a one-time confirmation; DB version changed → writes blocked until the script is fixed.
 8. After any write: remind the user to refresh TagStudio (I4).
-9. `check` runs before every write command (and on its own via `chatlib.py check`). Every write command also backs up `.TagStudio\` first.
+9. `check` runs before every write command (and on its own via `chatlib.py check`). Every write command also makes a backup first (design.md §5: `.chatlib\backups\`).
 
 ## 10. Setting up on Windows (for `chatlib.py`)
 
