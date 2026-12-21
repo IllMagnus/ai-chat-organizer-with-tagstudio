@@ -103,7 +103,7 @@ Ignore `external scripts\` in the TagStudio install folder: it's unrelated.
 | Old legend doc | Retire, or cut down to `tag-conventions.md` | Its tag table would duplicate `tags.json`. |
 | Duplicate sticker chat | Not archived | User's choice. |
 | For the future | Watch TagStudio's native URL entries (9.8) and official CLI (9.9) | Could replace the `.url` files and A3. |
-| Development and tests (R1–R4, R6, 2026-12-17) | Only on fake libraries in the project folder: `dev-libraries\dev-1\` (picked with `--dev`; more as `dev-2\`, … via `--library`) and pytest's `tests\scratch\` (marker-file rule, like P2). `library_dir` stays empty until go-live (step G), so a command without `--dev` or `--library` can't reach the real library. | The real library is touched only after `check` exists and the user agrees (P4); a forgotten flag must not reach it. |
+| Development and tests (R1–R4, R6, 2026-12-17) | Only on fake libraries in the project folder: `dev-libraries\dev-1\` (picked with `--dev`; more as `dev-2\`, … via `--library`) and pytest's `tests\scratch\` (marker-file rule, like P2). `library_dir` stays empty until go-live (step G), so a command without `--dev` or `--library` can't reach the real library. | The real library is touched only after `check` exists and the user agrees (TS4); a forgotten flag must not reach it. |
 | chatlib's files inside a library (S4ua, C5, 2026-12-17) | A `.chatlib\` folder in the library root: lock file and backups. `init` adds `.chatlib` to `.ts_ignore`; `check` warns if the line is missing. | Clearly ours; survives deleting or rebuilding `.TagStudio\` (exactly when backups matter); independent of TagStudio's folder layout (a separate data folder is planned for 9.7.x). |
 | Backups until AI-NOTES L4 is settled (C5i, 2026-12-17) | Before each write: the database (SQLite's backup method, as TagStudio's own backup uses), `chat.json` and `tags.json` into `.chatlib\backups\<time>\`. Nothing is deleted. | How many to keep, what to include and where is an open question for after 1.0. |
 | This computer's state (C6-a, 2026-12-17) | `state.json` next to `chatlib.py`, git-ignored: `last_check` and the fallback confirmation (Q2). | `settings.json` is tracked; writing `last_check` there would change it on nearly every run. |
@@ -394,7 +394,7 @@ Each milestone starts with a short detailed plan for the user's OK and ends in o
 | M5 | `add`, `tag`, `untag`, `rename`, `newtag`, `field`, `remove`. |
 | M6 | `test` building release venvs itself (Q3-b); Q2; what `requirements.txt` becomes. |
 | M7 | README usage section, docs. |
-| G | Go-live, each part with the user's OK (P4): read-only `check` on the real library, set `library_dir`, `init` there. |
+| G | Go-live, each part with the user's OK (TS4): read-only `check` on the real library, set `library_dir`, `init` there. |
 
 ## 6. Limits, risks and safety
 
