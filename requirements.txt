@@ -14,3 +14,5 @@ semver~=3.0.4
 typing_extensions~=4.13
 # Optional (decision D1 "both"): without it the scripts use a stand-in helper.
 PySide6==6.11.2
+# chatlib.py's own tests (decision C7).
+pytest==9.0.3

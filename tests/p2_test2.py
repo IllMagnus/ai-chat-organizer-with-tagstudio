@@ -149,7 +149,7 @@ ea, eb = lib.get_entry_full(ida), lib.get_entry_full(idb)
 relinked = sum(1 for x in (ea, eb) if x is not None and (d / x.path).exists())
 record("T2b two renames with identical size + time are NOT auto-relinked (ambiguous)", relinked == 0,
        f"relinked={eng.relinked_entries_count} unlinked={eng.unlinked_entries_count} "
-       "-> chatlib.py rename is the reliable route (decision I1)")
+       "-> chatlib.py rename is the reliable route (decision II1)")
 lib.close()
 
 # ---------------------------------------------------------------- T3: DB version scenarios on open

@@ -6,9 +6,10 @@ its own folder "p2-scratch-library" next to this script and deletes only that fo
 and only if the folder carries the marker file this script creates.
 
 How to run (Python 3.14, matching the installed TagStudio), from the project root
-(the folder that holds tests\\ and tagstudio-src\\; full steps in README.md):
-    py -3.14 -m venv .venv
-    .venv\\Scripts\\activate            (Windows)   /   source .venv/bin/activate
+(the folder that holds tests\\ and tagstudio-src\\; full steps in README.md). Windows: these
+commands use the py launcher and \\ paths; on Linux use python3.14 and / paths:
+    py -3.14 -m venv .venvs\\v9.7.0-pr1
+    .venvs\\v9.7.0-pr1\\Scripts\\activate    (Windows)   /   source .venvs/v9.7.0-pr1/bin/activate
     pip install -r requirements.txt
     pip install --no-deps -e tagstudio-src\\v9.7.0-pr1
     python tests\\p2_test.py
