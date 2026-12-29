@@ -1,0 +1,16 @@
+
+== 2026-12-24 19:29, 4000 chats, 16 processor threads, 17 GB memory
+first command of this run (init): 2.31 s, not counted
+import   12.97, 12.80, 12.80 s  median 12.80 s  spread 1%
+import   PASSED: 12.80 s, limit 90 s
+sync     3.70, 3.72, 3.71 s  median 3.71 s  spread 1%
+sync     PASSED: 3.71 s, limit 15 s
+add      3.06, 3.16, 3.19 s  median 3.16 s  spread 4%
+add      PASSED: 3.16 s, limit 5 s
+tag      3.09, 3.07, 3.06 s  median 3.07 s  spread 1%
+tag      PASSED: 3.07 s, limit 5 s
+rename   3.18, 3.21, 3.17 s  median 3.18 s  spread 1%
+rename   PASSED: 3.18 s, limit 5 s
+a second import, 1000 chats into these 4000 (one run, no limit set): 8.99 s
+afterwards the library has 5004 chats; checking it once more with sync: 4.33 s
+ALL PASSED

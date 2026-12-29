@@ -1,0 +1,497 @@
+# TagStudio facts found for chatlib (2026-12-23)
+
+Found by four agents in TagStudio v9.7.0-pr1's own code, most of them tested on throwaway libraries. Paths are relative to `src/tagstudio/`. Labels: W window, T tags, R refresh and files, S search and fields.
+
+## Window
+
+- **W1** (Q1 caches; tested, high) The tag cache (names, shorthands, aliases, colors, parents, exclusions) is loaded once when a library is opened. After that only the ids the app itself edited are re-read. A new search, Sync (Ctrl+R) or an unrelated tag edit does NOT reload tags changed by another process; only reopening the library does.
+  - Evidence: core/library/tag_cache.py:65-93, core/library/alchemy/library.py:398-431. Tested: chatlib created a tag and put it on 3 entries. In the app, name search, tag list and get_cached_tag found nothing, also after sync and after an unrelated add_tag. After reopening, all 3 were found.
+  - For chatlib: After creating, renaming, re-parenting or deleting tags, chatlib must tell the user to reopen the library (File > Open), because Refresh is not enough. Prefer doing tag-registry changes with the window closed.
+- **W2** (Q1 caches; tested, high) The path cache (path -> entry id) is built by the first sync after opening, and only the app's own add/remove/relink calls update it. Later syncs reuse it without re-reading the database. Only closing/reopening the library, or cancelling while it is being built, clears it.
+  - Evidence: core/library/alchemy/library.py:1027-1036 (returns the existing cache), 269-282 (close clears it), core/library/sync.py:84. Tested in the sync experiments below.
+  - For chatlib: Treat every entry add, rename or delete by chatlib while the window is open as making the app's next Sync unreliable until the library is reopened.
+- **W3** (Q1 caches; tested, high) Search results are a list of entry ids that the grid keeps until the next search. A new search runs fresh SQL, so it sees other processes' entries at once. Entry rows for the grid are read when thumbnails are first shown and kept until the next result set. Field templates are not cached; each lookup reads the database.
+  - Evidence: qt/navigator.py:104-160, qt/controllers/thumb_grid.py:219-229 and 522-565, core/library/alchemy/library.py:632, 1321. Tested with the real Navigator: ids stayed old after chatlib's change, and a new search showed the added entry and dropped the deleted one.
+  - For chatlib: For entry-only changes, tell the user to run a new search (press Enter in the search box). That refreshes the grid without a sync.
+- **W4** (Q1 caches; read in the code, high) The Inspector reads an entry's tags and fields from the database when the entry is selected, and shows that copy until the entry is selected again. Tag ids missing from the stale tag cache are silently left out of the display.
+  - Evidence: qt/controllers/tiles/tile_list.py:144-198 (get_entry_full, then get_cached_tag, None is skipped).
+  - For chatlib: An entry tagged with a brand-new chatlib tag looks untagged in the Inspector until the library is reopened. Warn about this so the user does not re-create the tag (duplicate names are allowed).
+- **W5** (Q1 what Refresh is; read in the code, high) There is no plain refresh command. The menu has 'Sync Library' (Ctrl+R), which scans the disk but does not itself run a new search. A 'Refresh' button appears on the banner only when a sync found new or relinked files; it runs a new search and updates the Inspector.
+  - Evidence: qt/controllers/menu_bar.py:113-116 and 304, qt/qt_driver.py:869-905 and 971-980, qt/controllers/sync_banner.py (finish), resources/translations/en.json:67, 316.
+  - For chatlib: In messages and docs, say 'run a search again' or 'reopen the library' rather than 'Refresh'.
+- **W6** (Q2 stale tag save; tested, high) Saving the Edit Tag window writes the tag's own columns only where the window's value differs from its old copy. Aliases, parent tags and category exclusions are always replaced with the full old sets. So an unchanged Save deletes aliases and parents chatlib added meanwhile, but keeps chatlib's new name, color and category flag.
+  - Evidence: qt/controllers/edit_tag_panel.py:434-492, core/library/alchemy/library.py:1893-1902, 1961-2013. Tested with the real EditTagPanel: name and color set by chatlib survived, 'chatalias' and the second parent were deleted.
+  - For chatlib: After a run with the window open, re-read aliases and parents before trusting them. On the next run, report missing aliases/parents as a difference for the user; do not assume they were deleted on purpose.
+- **W7** (Q2 stale tag save; tested, high) The Edit Tag window turns an empty shorthand (NULL) into an empty string, which counts as a change. If the tag had no shorthand when the window opened, Save overwrites a shorthand chatlib set meanwhile with ''. If it already had one, the unchanged value is not written.
+  - Evidence: qt/controllers/edit_tag_panel.py:484. Tested: chatlib's 'CS' became '' on an unchanged Save; with a non-empty old shorthand, chatlib's 'S2' survived.
+  - For chatlib: Treat NULL and '' shorthand as equal when comparing, or every tag saved in the window looks edited.
+- **W8** (Q2 stale tag save; tested, high) A stale Save can leave a tag inconsistent: disambiguation_id kept chatlib's new value while the matching parent link was removed.
+  - Evidence: Tested: after an unchanged Save, disambiguation_id=1001 but parents were only [1000]. The cause is that update_parent_tags only clears the disambiguation id of its own old copy (library.py:1987-1992).
+  - For chatlib: chatlib check should flag a disambiguation_id that is not among the tag's parents.
+- **W9** (Q2 fields; tested, high) Editing a field in the window writes name, value and is_multiline of that one field row from the copy taken when the entry was selected. It overwrites chatlib's newer value without warning. If the row is gone, nothing is written and no error is shown.
+  - Evidence: qt/controllers/tiles/tile_list.py:391-397, core/library/alchemy/library.py:1466-1511. Tested at library level: chatlib's value was replaced by the stale save, and a save on a deleted field left no field.
+  - For chatlib: Always compare the field with the last synced value before writing, and expect lost updates in both directions while the window is open.
+- **W10** (Q2 fields; tested, high) Field row ids are reused (seen: id 1 deleted, the next field got id 1). Removing a field in the window deletes by field id only, without checking the entry. A stale Inspector can therefore delete a field of a DIFFERENT entry, or overwrite another field on the same entry.
+  - Evidence: core/library/alchemy/library.py:1441-1464 (only field_type.id in the WHERE; entry_ids is just logged). Tested: a stale remove for entry A deleted entry B's new field, and a stale 'Note' save replaced a re-added 'Lang' field.
+  - For chatlib: Never update a field by removing and re-adding it. Use update_text_field in place, avoid removing fields while the window is open, and never store field ids in chat.json.
+- **W11** (Q2 entry tags; read in the code, high) Tagging in the window adds or removes only the chosen (tag, entry) pairs; it never rewrites an entry's whole tag set, so other tags set by chatlib are safe.
+  - Evidence: qt/entry_state.py:123-148, core/library/alchemy/library.py:1659-1726 (insert on conflict do nothing / delete by pair).
+  - For chatlib: chatlib should do the same: apply add/remove differences with add_tags_to_entries and remove_tags_from_entries, never replace the full set.
+- **W12** (Q2 entry path; tested, high) The app changes an entry path only during a sync (automatic relink), writing just the path column. If the file is renamed on disk before the database, a sync in between relinks it, and chatlib's own update_entry_path to the same path then returns False although the state is correct.
+  - Evidence: core/library/sync.py:220-234, core/library/alchemy/library.py:1359-1391. Tested: the app relinked id 4 to new2.url, then chatlib's update_entry_path returned False.
+  - For chatlib: On False from update_entry_path, look up which entry owns the new path. If it is the same entry id, count it as success; otherwise stop and report.
+- **W13** (Q3 chatlib adds entries, then the app syncs; tested, high) If chatlib adds an entry while the app's path cache is already built, the next Sync treats that file as new and tries to insert it again. The insert fails on the unique path, and the WHOLE batch (up to 1000 files) is dropped, so genuinely new files of the user are not added. This repeats on every sync until the library is reopened. No data is deleted, and the count shown to the user is taken before saving.
+  - Evidence: core/library/sync.py:164-194, core/library/alchemy/library.py:957-971, qt/qt_driver.py:1056-1080. Tested: 'IntegrityError' was logged twice and userfile.url was never added; after reopening it was added. A chatlib rename of file+entry causes the same error.
+  - For chatlib: Best: add or rename entries with the window closed. Otherwise tell the user to reopen the library after each chatlib run.
+- **W14** (Q3 add_entries batches; tested, high) The same all-or-nothing rule applies to chatlib: add_entries returns [] and adds nothing if any one path in the list already exists. An app sync that ran first (for example at opening) creates untagged entries for new .url files and triggers this.
+  - Evidence: core/library/alchemy/library.py:957-971. Tested: a batch of one existing and one new file returned [] and the new file was not in the database.
+  - For chatlib: Look up each path first and adopt an existing entry; add new entries one at a time, or in a batch with a per-item fallback on [].
+- **W15** (Q3 chatlib deletes entries, then the app syncs; tested, high) If chatlib deletes an entry but its file stays, the app's next Sync fails with StaleDataError while refreshing file stats. The error is caught and logged and the sync is cancelled, and the file is not re-added until the library is reopened. Deleting both the entry and the file caused no error.
+  - Evidence: core/library/alchemy/library.py:779-837, core/library/sync.py:196-218, catch in qt/qt_driver.py:848-853. Tested both cases at sync-engine level.
+  - For chatlib: When removing a chat, remove or move the .url file too. Never leave the file behind without an entry.
+- **W16** (Q3 deleted ids in the window; tested, high) Entries deleted by chatlib stay in the grid until the next search; reads for a gone id return None or are skipped, without an exception. A new search also removes gone entries from the selection. By reading the code, a thumbnail not yet loaded would keep its loading image.
+  - Evidence: qt/navigator.py:119-122, core/library/alchemy/library.py:648-711, qt/controllers/thumb_grid.py:543-565. Tested with the real Navigator and SelectionState (the full grid widget was not run).
+  - For chatlib: Deleting entries is not a crash risk for viewing; tell the user to search again.
+- **W17** (Q3 deleted ids in the window; tested, high) Adding a tag to an entry when either one is gone raises a foreign-key IntegrityError. The window catches and logs it, the tag simply disappears again, and no message is shown. add_field_to_entries returns False for a gone entry.
+  - Evidence: qt/entry_state.py:128-148, core/library/alchemy/library.py:1513-1536. Tested: add_tags_to_entries raised IntegrityError for a gone tag and a gone entry; EntryState survived it.
+  - For chatlib: In chatlib, catch sqlalchemy.exc.IntegrityError around add_tags_to_entries and check the return value of add_field_to_entries. Avoid deleting tags while the window is open.
+- **W18** (Q3 deleted ids in the window; tested, high) Saving an Edit Tag window for a tag chatlib deleted raises StaleDataError, and the tag is not re-created. A newly chosen parent that is gone causes a logged foreign-key error and then DetachedInstanceError, and nothing is saved. These functions catch only IntegrityError, so the user's edit is lost without a message box.
+  - Evidence: core/library/alchemy/library.py:1621-1657, 1893-1902; no excepthook is set in qt/ or core/. Tested both cases with the real EditTagPanel; in PySide6 6.11.2 an exception in a slot or a pool thread did not end the process.
+  - For chatlib: The app does not crash, but user edits can vanish silently. Do not delete or merge tags while the window is open.
+- **W19** (Q3 unlinked list; tested, high) 'Remove Unlinked Entries' deletes the entry ids found by the last sync without checking them again. If chatlib repaired an entry's path after that sync, clicking Remove still deletes the repaired entry with its tags and fields.
+  - Evidence: core/library/sync.py:366-370, qt/mixed/remove_unlinked_modal.py (remove_entries). Tested: entry 5 was relinked by chatlib, then remove_unlinked_entries deleted it.
+  - For chatlib: Keep chat.json complete enough to rebuild tags and fields, and do path repairs with the window closed. A vanished entry must not lead chatlib to delete the chat from chat.json.
+- **W20** (Q4 SQLite settings; tested, high) The app uses WAL journal mode, a 60-second busy timeout, foreign keys on, synchronous=FULL and a SQLAlchemy QueuePool of 5 + 10 overflow connections. Sessions are short, one per call. If WAL is not possible (e.g. network shares) it falls back to a rollback journal.
+  - Evidence: core/library/alchemy/library.py:444-484. Tested by reading the PRAGMAs and pool: wal, 60000, 1, 2, QueuePool 5/10.
+  - For chatlib: chatlib gets the same settings by using Library.open_library. Any own read-only connection should also set a timeout.
+- **W21** (Q4 open transactions; tested, high) An idle app holds no lock and no read snapshot: another process could write, and a full WAL checkpoint succeeded. Readers and writers do not block each other, and the app can still browse and search while chatlib holds the write lock.
+  - Evidence: Tested: a write with timeout 0 and wal_checkpoint(TRUNCATE) both succeeded with the app library open; Navigator search worked under a foreign write lock.
+  - For chatlib: Writing while the window is open is safe for the database file itself; the risks are stale memory and lost updates.
+- **W22** (Q4 waiting and exception; tested, high) A second writer whose transaction starts with a write waits up to about 60 seconds, then gets sqlalchemy.exc.OperationalError 'database is locked' (sqlite3.OperationalError underneath).
+  - Evidence: Tested: tagging, field edits, path changes, new tags and entry removal all waited for a lock held 3 s and then succeeded. With a permanent lock, update_tag failed after 66 s.
+  - For chatlib: Catch sqlalchemy.exc.OperationalError around every write, and keep chatlib's own transactions short so the window does not hang.
+- **W23** (Q4 waiting and exception; tested, high) Calls that read before they write do NOT wait: remove_tag, and update_tag when only aliases changed, fail at once with 'database is locked' if another process holds the write lock. A read-then-write session also fails at once (SQLITE_BUSY_SNAPSHOT) if another process committed in between.
+  - Evidence: core/library/alchemy/library.py:1393-1436, 1961-1985. Tested: both failed after 0.00-0.01 s and left the data unchanged.
+  - For chatlib: Retry these calls a few times with a short pause on OperationalError; they roll back cleanly. Re-read the tag before each retry.
+- **W24** (Q5 opening a library; tested, high) Opening sets WAL mode, checks the DB version, and migrates only if the version is older. A backup is made only when a migration is needed; there is no automatic backup on a normal open. Then it loads the tag cache and settings.toml.
+  - Evidence: core/library/alchemy/library.py:398-431, 607-629, core/library/alchemy/migrations.py:45-90. Tested: open+close of a current library changed no file; only -wal and -shm existed while it was open.
+  - For chatlib: chatlib must make its own backup (save_library_backup_to_disk, which also worked under a foreign write lock) and must check the DB version read-only before open_library, because opening an older library migrates it.
+- **W25** (Q5 opening a library; read in the code, high) With sync_on_open (default True) the app scans the folder right after the first results load. It relinks missing entries, adds an entry for every new file and refreshes file stats.
+  - Evidence: core/library/library_settings.py:44, qt/qt_driver.py:1377-1384 and 869-905, core/library/sync.py:63-218.
+  - For chatlib: Expect untagged entries for .url files chatlib has not registered yet. Finish file and entry changes together, before the user opens the library.
+- **W26** (Q5 automatic relink; tested, high) Sync relinks a missing entry to a new file if exactly one pair has the same modified time and size, even when the names differ. All chat .url files have the same size, so equal modified times are enough to hand one chat's tags to another chat.
+  - Evidence: core/library/sync.py:304-361 (pass 2). Tested: 'old chat.url' was deleted and 'other chat.url' created with the same mtime and size; the old entry with its tag 'OnlyOld' moved to the new file.
+  - For chatlib: Do not set .url modified times to rounded or shared values (such as the chat's date); leave natural times or make each unique. chatlib check should compare the chat id inside the .url with the entry's expected chat.
+- **W27** (Q5 settings and other files; read in the code, high) open_library writes .TagStudio/settings.toml only if it is missing. The app rewrites the whole file from memory when a view option changes, and on close if the view settings changed. Pinned and recent tags are stored by tag id in .TagStudio/state.json.
+  - Evidence: core/library/alchemy/library.py:425-430, qt/qt_driver.py:616-626 and 1125-1129, core/utils/data_file.py (save), qt/library_state.py, qt/tag_lists_state.py.
+  - For chatlib: Do not edit settings.toml while the window is open, because the app can overwrite it. Keep tag ids stable (rename instead of delete + re-create) so pins survive.
+- **W28** (Q5 .ts_ignore; tested, high) A new library gets a default .ts_ignore that ignores *.json, *.xmp and *.aae; it is re-read at searches and syncs when its modified time changed. chat.json and tags.json are therefore ignored, but names like chat.json.bak or x.url.tmp are not and would become entries.
+  - Evidence: resources/templates/ts_ignore_template.txt, core/library/ignore.py (get_patterns), core/library/alchemy/library.py:561-567. Tested with IgnoreMatcher: chat.json True, tags.json True, x.url.tmp False, chat.json.bak False.
+  - For chatlib: Put temp and backup files inside .TagStudio (always ignored), give them a .json ending, or keep them outside the library.
+- **W29** (Q6 thumbnail; read in the code, medium) .url files are drawn as a text preview: the first 1024 characters, wrapped at 40 columns, on a dark background. Every chat thumbnail will therefore look nearly the same ('[InternetShortcut]' and the URL). There is no minimum size, so 80 bytes should be fine; on failure a 'shortcut' icon is used.
+  - Evidence: previews/renderers/code.py:123-126 and render, previews/renderers/text.py (text_thumb), qt/qt_file_renderer.py (_media_icon), qt/resources.json:294. Rendering itself was not run because Pillow is not in the test venv.
+  - For chatlib: Users will tell chats apart by file name and tags, not by thumbnail, so keep titles in file names. Turning off generate_thumbs would show the plain icon.
+- **W30** (Q6 opening; tested, medium) Double-clicking the thumbnail opens the file through the Windows shell (cmd with the quoted path), i.e. the default program for .url. Files with brackets, emoji, '&', '^', '!', a single '%', Korean text, or a 200-character name (293-character full path) opened correctly in the test. A name containing an existing variable such as %PATH% did not open.
+  - Evidence: qt/controllers/item_thumb.py:491-501, qt/utils/file_opener.py (_open). Tested by calling _open on harmless .cmd files with those names; Windows long paths are enabled on this PC. Real .url files were not opened, to avoid going online.
+  - For chatlib: Replace '%' in file names. Keep full paths under 260 characters, because the .url handler was not tested beyond that.
+- **W31** (Q6 file names; tested, high) Paths are stored in decomposed Unicode form (NFD), and files are looked up as NFD or NFC only. Normal accented, Korean and emoji names work. A name on disk that is neither form (mixed composition, or special characters like the Kelvin sign U+212A) is not found and shows as unlinked.
+  - Evidence: core/library/alchemy/db.py:17-33, core/utils/normalization.py (path_on_disk, is_file). Tested: '\u212Belvin \u212A' and a mixed-form name were not found; NFC names were.
+  - For chatlib: NFC-normalize every file name before creating the .url file, and compare paths in one normalized form, never as raw strings.
+- **W32** (Q6 file names; read in the code, high) Long file names are shortened with an ellipsis in the middle in the grid and Inspector, and shown as plain text, so brackets and HTML-like characters are safe.
+  - Evidence: qt/views/elided_label.py:12-26, qt/views/item_thumb_view.py:143, qt/controllers/file_opener_label.py:18-35.
+  - For chatlib: Put the most useful words at the start of the title and the short id at the end; both ends stay visible.
+
+Surprises:
+
+- **Wx1** DANGER (tested): removing a field in a stale Inspector deletes by field id only, and field ids are reused, so it can delete a field belonging to a different entry. chatlib must never replace a field by remove + add; update it in place (core/library/alchemy/library.py:1441-1464).
+- **Wx2** DANGER (tested): once chatlib has added or renamed an entry while the window is open, the app's Sync silently fails to add ANY new file in the same batch until the library is reopened (core/library/sync.py:164-194, stale path cache).
+- **Wx3** DANGER (tested): automatic relink matches on modified time + size only, and all chat .url files have the same size. Equal modified times can move one chat's tags and fields to another chat's file.
+- **Wx4** DANGER (tested): 'Remove Unlinked Entries' uses the list from the last sync, so it can delete an entry chatlib has already repaired.
+- **Wx5** update_entry_path changes only the path column. The entry's separate filename column kept the old name in every rename test ('c0 renamed.url' still had filename 'c0.url'); the app sorts by that column for 'Filename' (library.py:1138), so sorting is wrong after chatlib or app renames. The suffix column is not updated either.
+- **Wx6** chatlib has the same stale tag cache problem if it keeps a Library open: get_tag_ids_by_name did not find a tag just created in the window, while lib.tags and get_tag read the database fresh. Open the library anew for each run, or use lib.tags / _tag_cache.refresh_tags before creating a tag, or duplicates appear (tested).
+- **Wx7** chatlib's own update_tag is gentle if used right: it writes only changed columns, and parent_ids=None / aliases=None leave those parts untouched. Passing parent_ids without the disambiguation tag clears disambiguation_id (tested; library.py:1987-1992).
+- **Wx8** Most failures in the window (locked database, gone tag, failed insert) are only logged. The user sees no error message, so chatlib cannot rely on the user noticing a conflict.
+- **Wx9** Overall suggestion: detect whether TagStudio is open and, by default, refuse or warn before structural changes (new/deleted/renamed entries, tag registry edits). Adding or removing existing tags on existing entries is the only change found to be fairly safe while the window is open.
+- **Wx10** Limits of this check: the full TagStudio window was not started. Library, sync engine, Navigator, EntryState and EditTagPanel were run from source without a visible window, with a stand-in for Pillow, which is missing from the test venv. Thumbnail drawing and real .url opening are therefore untested.
+
+## Tags
+
+- **T1** (1. add_tag effects/transaction; tested, high) add_tag(tag, parent_ids, aliases, exclusion_ids) strips name and shorthand, then writes tag, parents, aliases and exclusions in ONE transaction with one commit. It returns the Tag, or None on IntegrityError after a full rollback.
+  - Evidence: core/library/alchemy/library.py:1621-1657. Tested: 1 commit event. Process killed at the alias INSERT: no tag, parent or alias row left. Unknown parent, colour or exclusion id: returned None, no row left.
+  - For chatlib: Create a tag with a single add_tag call that passes everything, and treat None as failure.
+- **T2** (1. Which calls commit separately; tested, high) add_parent_tag, add_alias, add_category_exclusion and remove_tag each open their own session and commit. add_tag followed by add_parent_tag and add_alias is not atomic. update_aliases, update_parent_tags and _update_category_exclusion take the caller's session and do not commit.
+  - Evidence: library.py:1839-1891, 1961-2030. Tested: add_tag + add_parent_tag + add_alias + add_category_exclusion gave 4 commits. Killing the process at the alias insert left tag 1000 with its parent but without its alias.
+  - For chatlib: Avoid the add_* helpers for building or syncing tags. Use one add_tag or update_tag call per tag. A set of several tags is still several commits, so order parents first and make sync restartable.
+- **T3** (1. add_parent_tag / add_alias return values; tested, high) add_parent_tag(parent_id, child_id) returns False for self-parent, duplicate or missing tag. add_alias(name, tag_id) returns False only for an empty string or a missing tag; it does not strip and does not reject duplicates.
+  - Evidence: library.py:1839-1878. Tested: add_alias('  '), add_alias(' pad ') and 'd' twice all returned True and were stored verbatim as separate rows.
+  - For chatlib: Do not use add_alias. If used anyway, strip and de-duplicate first. Mind the argument order: parent first in add_parent_tag.
+- **T4** (1. update_tag return value and errors; tested, high) update_tag always returns None and ignores add_tag's result. On an IntegrityError with a tag from get_tag, everything is rolled back, then update_tag raises a misleading DetachedInstanceError (it reads tag.id after the rollback).
+  - Evidence: library.py:1893-1902. Tested: an update with unknown parent 99999 raised DetachedInstanceError and left name, aliases and parents unchanged.
+  - For chatlib: Wrap update_tag in try/except for sqlalchemy errors in general, and always re-read the tag and compare it with the intended state.
+- **T5** (1. update_tag with a newly built Tag object; tested, high) update_tag(Tag(id=existing_id, ...)) is a silent no-op: it attempts an INSERT, hits an IntegrityError, only logs it, and returns None as on success.
+  - Evidence: library.py:1631-1655, 1901. Tested: Tag('X2', id=X.id) changed nothing and raised nothing.
+  - For chatlib: Never build a Tag with an existing id to update it. Always start from lib.get_tag(id).
+- **T6** (1. Updating a tag deleted meanwhile; tested, high) Updating a get_tag object whose tag was deleted raises StaleDataError if a column changed, and DetachedInstanceError if only parents were passed. With no column change and no parents/aliases it silently succeeds. The tag is never recreated.
+  - Evidence: Tested all three cases by deleting the tag between get_tag and update_tag; no row was recreated.
+  - For chatlib: Catch StaleDataError and DetachedInstanceError, then check get_tag(id) is None and treat it as 'deleted in the window'.
+- **T7** (1. remove_tag return value; tested, high) remove_tag does all deletions in one transaction and returns True even when the tag id does not exist. It has no guard for reserved tags.
+  - Evidence: library.py:1393-1439. Tested: remove_tag(9999) returned True; remove_tag(1) deleted Favorite.
+  - For chatlib: True does not prove that anything was deleted: check existence before and after. chatlib must itself refuse ids 0-999.
+- **T8** (1. Errors that are not caught; tested, high) Only IntegrityError is caught in the tag functions. 'database is locked' (OperationalError) escapes, and comes IMMEDIATELY, ignoring the 60 s timeout, when another process commits between the function's first read and first write. remove_tag, and update_tag without a column change, read first and so are exposed.
+  - Evidence: library.py:483 (timeout 60), 1394-1410, 1433, 1652. Tested in WAL mode with a second Library committing in between: OperationalError after 0.01 s, nothing changed. add_tag of a new tag and update_tag with a name change wrote first and succeeded.
+  - For chatlib: Catch OperationalError and retry a few times. Each retry must call get_tag again and redo the comparison with the last known state, not replay the old object.
+- **T9** (2. Safe way to change an existing tag; tested, high) Safe recipe: t = lib.get_tag(id); set only the attributes that change; call update_tag(t, parent_ids=<fresh full set>, aliases=<list>, exclusion_ids=None). Colour, icon, hidden flag and exclusions stay untouched.
+  - Evidence: Tested: tag with colour red, is_hidden, icon 'ic' and exclusion. Changed name, shorthand, category, disambiguation, parents and aliases in one call; re-read showed all other properties unchanged.
+  - For chatlib: Use exactly this recipe, then re-read and verify.
+- **T10** (2. Meaning of None versus empty for parents/aliases/exclusions; tested, high) None means leave alone; a set/list means REPLACE ALL, so an empty one clears everything.
+  - Evidence: library.py:1636-1647. Tested: name-only update kept parents, aliases and exclusions; parent_ids=[] cleared the parents.
+  - For chatlib: Pass None for whatever chatlib does not manage or did not change (always for exclusions unless managed).
+- **T11** (2. Alias trap; tested, high) Passing new TagAlias objects for names the tag already has DELETES those aliases: the old row is deleted because its id is not in the list, and the new one is skipped because its name is in the old-names set.
+  - Evidence: library.py:1961-1985. Tested: tag with x1, x3; update_tag(aliases=[TagAlias('x1'), TagAlias('x3'), TagAlias('x9')]) left only x9.
+  - For chatlib: Reuse the existing TagAlias objects from t.aliases for names that stay, and create TagAlias(name, tag_id=t.id) only for new names. Tested helper: have={a.name:a for a in t.aliases}; [have.get(n) or TagAlias(n, tag_id=t.id) for n in wanted]. It kept alias ids stable.
+- **T12** (2. Argument types and mutation; tested, high) parent_ids and exclusion_ids are mutated by the call (unchanged ids are removed from the caller's set). An aliases generator is consumed and wipes all aliases. Duplicate ids in a parent_ids list make add_tag fail with None. Plain strings as aliases raise AttributeError.
+  - Evidence: library.py:1968, 1989, 2004, 2026. Tested: passed {1000,1001,1002}, afterwards the set was {1001}; a generator argument left al=[].
+  - For chatlib: Always pass a fresh set() copy of ids and a real list of TagAlias objects; never reuse the passed set afterwards.
+- **T13** (2. Disambiguation and parent_ids; tested, high) When parent_ids is passed, disambiguation_id is silently set to NULL unless it is among parent_ids. When parent_ids is None, any disambiguation_id is stored unchecked.
+  - Evidence: library.py:1991-1992. Tested: update with parent_ids lacking the disambiguation tag gave dis=None; with parent_ids=None an unknown id 99999 was stored.
+  - For chatlib: Set the disambiguation and the full parent set in the same update_tag call, and validate in chatlib that disambiguation is one of the parents.
+- **T14** (2. Does a stale Tag object overwrite the window's edits?; tested, high) Columns: no, only attributes whose value changed since get_tag are written. Parents, aliases and exclusions: yes, passing the older full set removes links another writer added since get_tag.
+  - Evidence: Tested with two Library objects: colour and hidden flag set by the other writer survived a rename from a stale object; a parent and an alias added by the other writer were deleted by update_tag with the stale sets.
+  - For chatlib: Call get_tag right before update_tag, compare with chatlib's last-synced state, stop on a conflict, and pass parents/aliases only if they really must change.
+- **T15** (2. Window tag editor overwriting chatlib's edits; tested, high) The window's edit panel loads the tag when opened, and on Save always passes its full parent, alias and exclusion sets. If chatlib changes that tag while the panel is open, Save deletes the parents and aliases chatlib added.
+  - Evidence: qt/controllers/edit_tag_panel.py:434-466, 480-492; qt/controllers/tag_search_panel.py:195-204. Tested by replaying build_tag's attribute writes and call (not the real window): alias, parent and shorthand written by the other process were lost, the name survived.
+  - For chatlib: chatlib cannot prevent this. Tell the user to close tag edit panels before a sync, and on the next run detect lost links by comparing with the last-synced state.
+- **T16** (2. Shorthand NULL versus empty; tested, high) Saving a tag in the window turns a NULL shorthand into an empty string.
+  - Evidence: edit_tag_panel.py:440 and 484. Tested by replaying the panel's writes: None became ''.
+  - For chatlib: Treat None and '' as the same shorthand when comparing, or every window save looks like an edit.
+- **T17** (3. Are parent loops allowed?; tested, high) Self-parent is refused: add_parent_tag returns False and update_parent_tags drops the tag's own id. A loop A->B->A is accepted without any warning.
+  - Evidence: library.py:1840, 1988-1989. Tested: add_parent_tag(A,B) and (B,A) both returned True and both links were stored.
+  - For chatlib: chatlib must detect loops itself, in tags.json and in the combined result, before writing.
+- **T18** (3. Effect of a loop on search, display and cache; tested, high) Nothing hangs. All tags in the loop become descendants of each other, so searching either finds entries of both and their children. Display names stay fine because only one level is resolved, and reopening works.
+  - Evidence: core/library/tag_cache.py:154-167, 285-302. Tested: searches LA and LB both returned entries of LA, LB and LC; names 'LA (LB)' and 'LB (LA)'; reopen succeeded.
+  - For chatlib: A loop is not a crash risk for the core, but makes searches wrong: report it as an error in check.
+- **T19** (3. Effect of a loop in the window; tested, medium) The inspector's category code has a 1024-step cut-off for loops and returns normally. The deprecated 'folders to tags' tool recurses forever on a loop and raises RecursionError.
+  - Evidence: qt/controllers/tiles/tile_list.py:265-290; qt/mixed/folders_to_tags.py:90-101. Tested by running the extracted functions (not the real window): 0.002 s, and RecursionError respectively.
+  - For chatlib: Another reason to refuse loops.
+- **T20** (4. Disambiguation pointing at a non-parent or deleted tag; tested, high) A non-parent is displayed normally as 'Name (OtherShorthandOrName)'. A missing tag is displayed as '<NO DISAM TAG>', without crashing, and this survives reopening. There is no foreign key on disambiguation_id.
+  - Evidence: core/library/alchemy/models.py:107; tag_cache.py:296-302. Tested both, including reopen; search still worked.
+  - For chatlib: Validate disambiguation ids before writing and add a check for dangling ones. An empty shorthand falls back to the name.
+- **T21** (4/7. What remove_tag removes; tested, high) remove_tag deletes the tag, its aliases, its links on entries, parent links in both directions, category exclusions in both directions, and sets other tags' disambiguation_id to NULL (parent or not). Children and entries stay and are not re-parented.
+  - Evidence: library.py:1393-1439. Tested: 0 rows referring to the id left in tag_entries, tag_parents, category_exclusions, tag_aliases and tags.disambiguation_id; the disambiguated tag became plain 'Dd'.
+  - For chatlib: Irreversible and wide-reaching: before remove_tag, record or back up affected entries, children and disambiguations, and delete only on an explicit request.
+- **T22** (5. Uniqueness of names, shorthands, aliases; tested, high) Nothing is unique. Two tags may share a name, shorthand or alias; an alias may equal another tag's name or the tag's own name; one tag may hold the same alias twice.
+  - Evidence: models.py:39-45, 88-120 (no unique constraints). Tested: aliases 'dup','dup','dup ' passed to add_tag were stored as three 'dup' rows.
+  - For chatlib: chatlib must check for clashes itself, case-insensitively, and de-duplicate aliases before the call.
+- **T23** (5. Lookup by name; tested, high) get_tag_ids_by_name matches name, shorthand and aliases, ignoring case, surrounding spaces and Unicode form, with space equal to underscore, and returns all matches from the cache. get_tag_by_name reads the database, is case-sensitive, ignores shorthand and returns one arbitrary match.
+  - Evidence: library.py:1198-1203, 1803-1823; tag_cache.py:135-148. Tested: 'Base' matched two tags; 'shared' found aliases 'shared' and 'SHARED', while get_tag_by_name returned only one; get_tag_by_name on a shorthand returned None.
+  - For chatlib: Identify tags by ts_id. For first-time matching use get_tag_ids_by_name and stop if there is more than one hit; do not use get_tag_by_name.
+- **T24** (5. Special characters, length, whitespace; tested, high) Leading/trailing whitespace of name, shorthand and aliases (through add_tag/update_tag) is stripped; everything else is stored unchanged: quotes, commas, parentheses, emoji, 300 characters, newline, tab, NUL, decomposed accents.
+  - Evidence: library.py:1628-1630, 1977. Tested each by comparing the stored value with the input. Quoted searches found the names with commas, parentheses, emoji, brackets, colon and an escaped double quote.
+  - For chatlib: chatlib should strip values in tags.json as well, so comparisons match, and reject control characters itself.
+- **T25** (5. Empty names and aliases; tested, high) An empty or whitespace-only tag name is accepted and stored as ''. add_tag/update_tag skip empty aliases that are new, but a whitespace alias already in the database is turned into '' and kept.
+  - Evidence: library.py:1628, 1978. Tested: add_tag(Tag('   ')) and update_tag with a blank name both stored ''; Tag(None) raised AttributeError.
+  - For chatlib: chatlib must refuse blank names and aliases before calling.
+- **T26** (5. Aliases or parents set on the Tag object; tested, high) Aliases passed in the Tag constructor bypass stripping (' k2 ' was stored with spaces). Assigning t.aliases = set() on a fetched tag and calling update_tag fails and rolls back; assigning t.parent_tags = set() does work.
+  - Evidence: library.py:1640 (only the aliases argument is cleaned). Tested all three.
+  - For chatlib: Use only the parent_ids and aliases arguments, never edit the relationship attributes.
+- **T27** (6. Reserved ids and choice of new tag ids; tested, high) Ids 0-999 are reserved; 0 Archived, 1 Favorite and 2 Meta Tags exist in a new library. New tags start at 1000 through SQLite AUTOINCREMENT, i.e. highest id ever used plus 1.
+  - Evidence: core/constants.py:31-35; library.py:509-527; models.py:119. Tested: sequence was 999, first tag got 1000.
+  - For chatlib: chatlib tags should always have ts_id >= 1000. Treat 0-2 as built-in and do not manage them.
+- **T28** (6. Can a deleted tag's id be reused?; tested, high) Not automatically: ids of deleted tags are never handed out again, also after reopening. An id can be reinserted on purpose with add_tag(Tag(..., id=old_id)).
+  - Evidence: Tested: created 1009, deleted, next was 1010; deleted, reopened, next was 1011; Tag(id=1009) was accepted. An explicit id 5000 made the next one 5001.
+  - For chatlib: ts_id is a stable key within one database file, and a deleted tag could be restored under its old id. After restoring an older backup or recreating the library the counter goes back, so also compare the name before trusting a ts_id.
+- **T29** (6. Entry ids; tested, high) Entry ids also use AUTOINCREMENT and are not reused after deletion or reopening. Re-adding the same path gives a new id.
+  - Evidence: models.py:200-202. Tested: entry 5 deleted, next 6; deleted and reopened, next 7; f0.url removed and re-added went from id 1 to 8.
+  - For chatlib: A stored entry id can go missing but will not point at another file in the same database. Match by path or chat id as a fallback.
+- **T30** (8. Tag cache within one Library object; tested, high) TagCache is loaded at open_library. Every tag write through the same Library object re-reads only the affected tags (for add_parent_tag, the child). Names, display names, tag search and entry search by tag name use this cache; get_tag reads the database.
+  - Evidence: library.py:393-396, 424-425, 1198-1211, 1437, 1656, 1857, 1877, 1889; tag_cache.py:78-92. Tested.
+  - For chatlib: Within one chatlib run the cache is consistent with chatlib's own writes. Use get_tag for decisions, not get_cached_tag.
+- **T31** (8. Tag cache and another process; tested, high) There is no invalidation across processes. An open Library keeps the old names, does not know new tags, and still lists deleted ones until it reopens the library or itself writes that very tag.
+  - Evidence: tag_cache.py:65-92 (no version or time check; the only refresh calls are in library.py). Tested with a second process: the first still had name 'Alpha' and the deleted tag, and searching the new tag returned nothing although an entry had it.
+  - For chatlib: After chatlib changes tags the window needs the library reopened, so print that hint. chatlib should open a fresh Library per run and read tags from the database just before writing.
+- **T32** (8. What an open window shows for unknown tags; tested, medium) Tags missing from the cache are skipped in the inspector, so an entry given a new tag by chatlib shows without it. A disambiguation to an uncached tag shows '<NO DISAM TAG>'.
+  - Evidence: qt/controllers/tiles/tile_list.py:188-196 (read only); display name tested with an uncached parent.
+  - For chatlib: A cosmetic problem until reopening, but it may lead the user to create the tag a second time. Another reason for the reopen hint and a duplicate-name check.
+- **T33** (8. Edit callbacks; tested, high) The window refreshes through lib.tag_edit_callbacks, called by update_tag, remove_tag, add_category_exclusion and colour edits, but not by add_tag, add_alias or add_parent_tag. They exist only inside the process.
+  - Evidence: library.py:249-253, 1438, 1890, 1902; qt/entry_state.py:45. Tested: no callback after add_tag, add_alias or add_parent_tag; {1000} after update_tag.
+  - For chatlib: chatlib cannot notify the running window through these functions.
+
+Surprises:
+
+- **Tx1** The alias trap is the most dangerous finding: update_tag(aliases=[TagAlias(name) ...]) built from tags.json deletes every alias whose name is unchanged and reports nothing (tested).
+- **Tx2** update_tag gives no success signal: a silent no-op, a silent alias deletion and a success all return None. Re-reading after each write is necessary.
+- **Tx3** add_tags_to_entries does not catch IntegrityError: one tag id deleted elsewhere raises, and in the tested call (valid + deleted id) none of the tags were added. Validate tag ids first and catch the error.
+- **Tx4** A search query with a syntax error, such as an unquoted [b], raises ParsingError, which derives from BaseException, not Exception (core/query_lang/util.py:8). A normal 'except Exception' does not catch it (tested).
+- **Tx5** Built-in tags 0-2 can be renamed and deleted through the API; a deleted one does not come back on reopening (tested). The window blocks deletion for ids 0-998 only, because its range() excludes 999.
+- **Tx6** A half-set colour is accepted: color_namespace without color_slug passes the foreign key check (tested). Always set or clear both together.
+- **Tx7** The window code could not be imported in the test environment (PIL is missing), so window statements come from reading, running two extracted functions, or replaying the edit panel's calls; the real window was not run.
+
+## Refresh
+
+- **R1** (1a; tested, high) A .url file whose entry chatlib already added is recognised by the next refresh of a freshly opened library: nothing new, relinked, unlinked or duplicated, and tags are kept. Same result with the internal scanner and ripgrep.
+  - Evidence: tested, t1.py: new=[] relinked=[] unlinked=[], tags T1..T4 kept; matching is by path key only, core/library/sync.py:84-117
+  - For chatlib: Create file + add_entries is safe with sync_on_open, as long as TagStudio opens the library after chatlib's write (see the stale window facts).
+- **R2** (1b; tested, high) Renaming the file and calling update_entry_path keeps the same entry id and tags, and the next refresh finds nothing to do. But update_entry_path only updates the path column: filename and suffix keep the OLD values, and neither a refresh nor a reopen repairs them.
+  - Evidence: tested, t1.py and t7.py: path 'z.TXT' still had filename 'a.url', suffix 'url' after refresh and reopen; core/library/alchemy/library.py:1375-1384. Used by filename sort (library.py:1138) and filetype search (visitors.py:144-148)
+  - For chatlib: After a rename, sorting by file name in TagStudio uses the old name (path sort, path search and the grid label use path). TagStudio's own auto-relink has the same bug. Setting entry.filename/suffix through a SQLAlchemy Session on lib.engine worked in a test, but it is not a TagStudio library call, so it needs a decision.
+- **R3** (1c; tested, high) A .url rewritten in place (new size and time) keeps its entry, path and tags. The refresh only updates date_created, date_modified and file_size.
+  - Evidence: tested with both scanners, t1.py: size 85 -> 68, new mtime, T2 kept; core/library/alchemy/library.py:779-837
+  - For chatlib: Rewriting a URL needs no entry change. chatlib can optionally call refresh_entries_stats([(id, path)]) right after, so stored stats never lag behind the file.
+- **R4** (1c; tested, high) Replacing a .url through a temp file and os.replace also keeps the entry, but changes the file's creation time to that of the temp file.
+  - Evidence: tested, t8.py: birthtime changed, refresh new=[] unlinked=[]
+  - For chatlib: Atomic replace is safe for the entry; TagStudio's 'date created' shown or sorted will change.
+- **R5** (1d; tested, high) Deleting the file and calling remove_entries leaves nothing behind for the next refresh of a freshly opened library: no unlinked entry, other entries untouched.
+  - Evidence: tested with both scanners, t1.py
+  - For chatlib: Delete flow is clean when both steps complete.
+- **R6** (1 (window open); tested, high) An open TagStudio window keeps its path -> id cache for the whole time the library is open and never sees entries added by another process. A refresh there treats chatlib's new file as 'new', add_entries hits the UNIQUE constraint, and the whole batch (up to 1000 files) is dropped. No duplicate, chatlib's entry and tags stay intact.
+  - Evidence: tested with two Library objects, t3.py 3a and t8.py: a file the user dropped in was not added on two refreshes, only after reopening; 1500 new files + 1 conflict gave 503 entries of 1502. library.py:1032-1033, 957-973; sync.py:160-193; cache reset only in close(), library.py:274
+  - For chatlib: chatlib's data is safe, but tell the user to reopen the library in TagStudio after a chatlib run that adds, renames or removes entries; until then the window can silently fail to add other files.
+- **R7** (1 (window open); tested, high) After chatlib renames a chat (file + update_entry_path) while the window is open, a window refresh changes nothing in that entry, but counts the file as new on every refresh, with the same failed-batch effect.
+  - Evidence: tested, t3.py 3b: new=['chats/new.url'] twice, entry 1 still at new path with T1
+  - For chatlib: Safe for data; reopen the library afterwards.
+- **R8** (1 (window open); tested, high) If chatlib removes an entry while the window is open and a file later exists at that same path (new entry or not), the window's stale cache maps the path to the deleted id. The stat step then raises StaleDataError, that whole batch of stat updates (up to 5000) is lost, and a file without an entry gets none until reopen.
+  - Evidence: tested, t3.py 3c and 3k; library.py:825-835, sync.py:196-209. The window catches the error and marks the sync as cancelled (read, not tested in the GUI): qt/qt_driver.py:848-853
+  - For chatlib: Never do remove_entries followed by add_entries for the same path; keep the entry and use update_entry_path or leave it in place. Recommend a library reopen after deletions.
+- **R9** (1 (window open); tested, high) If chatlib renames c1 -> new and then a different chat's file is created at the old name c1, a window refresh writes the other file's stats onto the renamed entry and creates no entry for the new c1.
+  - Evidence: tested, t3.py 3f: entry 1 (new.url) got date_modified 1700000080.5 belonging to the other file
+  - For chatlib: Avoid reusing an old file name for another chat; keeping the chat id part in the file name prevents it. Add the entry for the new file immediately.
+- **R10** (2; tested, high) File without entry (crash before add_entries): the next refresh adds a plain entry with no tags or fields. A later add_entries for that path then returns [] and adds nothing.
+  - Evidence: tested, t2.py 2a (entry 2, no tags) and 2i (add returns [])
+  - For chatlib: chatlib must look up get_entry_id_from_path first and adopt an existing entry (add its tags/fields) instead of assuming it creates it. Treat an untagged entry after a crash as incomplete, not as a user edit removing all tags.
+- **R11** (2; tested, high) Entry without file (file deleted, entry not removed): a refresh reports it as unlinked and keeps it with its tags. Entries are only removed when the user confirms removal, and that removal goes by id from the last scan, without re-checking the file.
+  - Evidence: tested, t2.py 2b; t3.py 3l: file restored after the scan, remove_unlinked_entries still deleted entry 1 and its tag; sync.py:366-370, qt/mixed/remove_unlinked_modal.py:99
+  - For chatlib: Remove the entry first and then the file, or make the delete resumable. An unlinked entry left by a crash is a candidate for wrong relinking (next facts), so finish interrupted deletions at the start of the next run.
+- **R12** (2; tested, high) Entry removed but file left (reverse order crash): the next refresh adds the file again as a new entry with a new id and no tags.
+  - Evidence: tested, t3.py 3j
+  - For chatlib: chat.json must remember the pending delete so chatlib can finish it, otherwise the chat comes back untagged.
+- **R13** (2; tested, high) File renamed but entry path not updated: if size and mtime are unchanged and unique, a refresh relinks the entry to the new name and keeps the tags. If the file was also rewritten, or two missing entries / new files share size+mtime, there is no relink: the old entry stays unlinked with the tags and an untagged new entry is created.
+  - Evidence: tested, t2.py 2c, 2c2, 2f, 2g; sync.py:211-268, 296-364
+  - For chatlib: Never rename and rewrite in one unprotected step: rename, update_entry_path, then rewrite the content (or the reverse), with a pending-operation record. Recovery must handle 'old entry unlinked + untagged duplicate at the new path'.
+- **R14** (2; tested, high) If a refresh runs between chatlib's file rename and its update_entry_path call, update_entry_path returns False. That can mean the entry was already relinked correctly (fine) or that an untagged duplicate now owns the path (tags still on the old entry).
+  - Evidence: tested, t3.py 3g (relinked, False) and 3h (rename + rewrite: duplicate entry 3, False); library.py:1364-1365
+  - For chatlib: On False, compare get_entry_id_from_path(new) with the chat's own id: same id = success; different id = merge or remove the untagged entry first, after checking it holds no user edits.
+- **R15** (2; tested, high) Calling update_entry_path first and crashing before the file rename also heals: the next refresh relinks the entry back to the old file name with tags kept (when size+mtime or file name match uniquely).
+  - Evidence: tested, t3.py 3i
+  - For chatlib: Both orders recover through TagStudio, but only while stored stats equal the file's; chatlib should do its own recovery by chat id.
+- **R16** (2 (wrong relink); tested, high) WRONG relink by stats: if chat 1's file is missing but its entry remains, and one new file of a DIFFERENT chat has the same size and mtime, the refresh silently points chat 1's entry (with its tags) at the other chat's file and creates no entry for it.
+  - Evidence: tested, t2.py 2d: entry 1 with tag T1 now has path chats/c9.url, whose URL is another chat; pass 2 in sync.py:342-352 compares only (date_modified, file_size)
+  - For chatlib: TagStudio never reads the URL, so chatlib must verify every entry <-> chat link by the chat id in the .url content, not trust the entry id or path. Never set the same mtime on several files.
+- **R17** (2 (wrong relink); tested, high) WRONG relink by file name only: a missing entry is also relinked to a single new file with the same name (case-insensitive on Windows) in another folder, even if size, time and content differ.
+  - Evidence: tested, t2.py 2e: entry 1 chats/c1.url -> other/C1.url of another chat; pass 3 in sync.py:357-364
+  - For chatlib: File names must be unique across the whole library (chat id in the name), and .chatlib must be ignored so a backup copy of a .url cannot attract a relink.
+- **R18** (2 (wrong relink); tested, high) Files written in a quick loop often share the same mtime, and claude.ai .url files all have the same size, so size+mtime does not identify a chat.
+  - Evidence: tested, t2.py: 200 files written in a loop had only 159 distinct mtimes, all 85 bytes
+  - For chatlib: After bulk writes, renames outside chatlib may be ambiguous (no relink) or, with one missing entry, wrong. Optionally give each file a distinct mtime (os.utime) before add_entries.
+- **R19** (2; tested, high) If two files swap names without entry updates, a refresh sees no problem: each entry keeps its path and tags and only gets the other file's stats, so the tags end up on the wrong chat.
+  - Evidence: tested, t2.py 2h
+  - For chatlib: chatlib check should compare the chat id inside each .url with chat.json's id for that path.
+- **R20** (3; tested, high) The database stores entry paths with '/' separators and in NFD. A disk name 'Caffè.url' or '日本語が.url' (NFC) is stored decomposed, so str(entry.path) and get_paths() do NOT equal the on-disk name, and library_dir / entry.path does not exist on Windows for such names. Emoji with U+FE0F, half-width kana and ligatures are unchanged.
+  - Evidence: tested, t4.py: db==disk False, exists False for è, が, Hangul, Å-sign; True for heart+VS16; core/library/alchemy/db.py:22-25, models.py:250
+  - For chatlib: Never open or compare files with entry.path directly. Compare after normalising both sides to NFD (and lower case), and open files via path_on_disk() or chat.json's own file name.
+- **R21** (3; tested, high) get_entry_id_from_path, get_entry_full_by_path and update_entry_path accept NFC or NFD, either separator and a leading './', because the argument is normalised to NFD. They are case-sensitive and need a library-relative path; no match gives -1 / None.
+  - Evidence: tested, t4.py: NFC and NFD lookups both hit; backslash and './' hit; 'chats/PLAIN [a].url' -> -1; absolute -> -1; db.py:22-25, library.py:753, 1000-1003
+  - For chatlib: Pass paths relative to the library with the exact stored case. For a case-insensitive lookup, use the dict from get_or_build_path_cache() with path_cache_key().
+- **R22** (3; tested, high) A refresh sees an NFC disk name and its NFD entry as one file with both scanners: no duplicates or unlinked entries for all 8 test names. The cache key is NFD, and lower-cased on Windows.
+  - Evidence: tested, t4.py: new=[] unlinked=[] count 8 for both scanners; library.py:917-919, normalization.py:23-34, utils/filesystem.py:8-15
+  - For chatlib: Accents, Japanese and emoji in titles are safe for refresh.
+- **R23** (3; tested, high) path_on_disk only tries the stored NFD form and NFC. Names with characters that NFC itself changes (Angstrom sign U+212B, CJK compatibility ideographs such as U+FA19) are not found on disk from the entry, although refresh still matches them. Names chatlib normalises to NFC before creating the file are found.
+  - Evidence: tested, t4.py (U+212B and U+FA19: path_on_disk not existing) and t8.py (NFC-made name: exists, NFC(entry.path)==disk name); normalization.py:37-52
+  - For chatlib: Always apply unicodedata.normalize('NFC', name) when building file names; then NFC(entry.path) equals the disk name. Otherwise TagStudio features that use path_on_disk would not find such a file.
+- **R24** (3; tested, high) A case-only rename on disk is not seen as a change by refresh: the entry keeps the old case. update_entry_path with the new case works and returns True.
+  - Evidence: tested, t4.py
+  - For chatlib: Compare names case-insensitively in check, and call update_entry_path for case-only title changes.
+- **R25** (3; tested, high) The database does accept two entries whose paths differ only in case. The next refresh of a freshly opened library merges them: tags and fields are combined, one id disappears, and it is counted as 'relinked'.
+  - Evidence: tested, t4.py: entries 7 and 9 merged into 7 with tag Z and fields keep, other (identical fields not duplicated); sync.py:270-294, library.py:2064-2082
+  - For chatlib: Check for case-insensitive path clashes before add_entries, because the DB does not refuse them and a stored entry id can vanish.
+- **R26** (3; tested, high) Two files on disk whose names differ only in NFC/NFD can never both be entries: they map to one stored path, the add is refused, and every refresh fails for the whole batch containing them.
+  - Evidence: tested, t4.py: add_entries -> []; refresh lists both as new each time, 0 entries even after reopen
+  - For chatlib: chatlib should treat NFD+lower-case equal names as a name clash when choosing file names, and check should report such pairs.
+- **R27** (3; tested, high) update_entry_path returns False when the target path already belongs to ANY entry, including the entry itself, and returns True for an entry id that does not exist.
+  - Evidence: tested, t4.py: same own path -> False, other's path -> False, id 999 -> True; library.py:1359-1391
+  - For chatlib: Do not use the return value as proof: check that the entry exists first, skip when the path is unchanged, and re-read the entry afterwards.
+- **R28** (3; tested, high) If another process takes the path between update_entry_path's check and its write, it raises IntegrityError instead of returning False.
+  - Evidence: tested, t7.py by forcing the check to return -1
+  - For chatlib: Wrap update_entry_path in try/except for sqlalchemy IntegrityError and treat it like False.
+- **R29** (4; tested, high) The single line '.chatlib' stops both scanners from indexing <library>/.chatlib/** (tags.json, backups, nested .url, .tmp). It also ignores any file or folder named .chatlib at any depth; '/.chatlib/' limits it to the top-level folder. CRLF, trailing spaces and a missing final newline are fine.
+  - Evidence: tested with rg 16.0.0 and internal scanner, t5.py: zero .chatlib files for '.chatlib\n', '.chatlib', '.chatlib\r\n', '.chatlib  \n'; ignore.py:58-93, scanners.py:35-60
+  - For chatlib: Write '.chatlib' (or '/.chatlib/') to .TagStudio/.ts_ignore before creating files in .chatlib. check should confirm the line is there.
+- **R30** (4; tested, high) The pattern fails for both scanners if the line has leading spaces or the file starts with a UTF-8 BOM. Wrong case ('.Chatlib') is ignored only by the internal scanner on Windows, not by ripgrep.
+  - Evidence: tested, t5.py: BOM, '  .chatlib' -> all .chatlib files indexed; '.Chatlib' -> differs between scanners
+  - For chatlib: Write .ts_ignore as UTF-8 without BOM, exact lower case, no indentation. If the file starts with a BOM, put the line anywhere but the first line or remove the BOM.
+- **R31** (4; tested, high) '*.tmp' stops both scanners for lower-case .tmp. An upper-case .TMP file is ignored by the internal scanner on Windows but indexed when ripgrep is used.
+  - Evidence: tested, t5.py: DIFF {'chats/B.TMP'}
+  - For chatlib: Use lower-case .tmp for temp files, or better keep temp files inside .chatlib so an extra pattern is not needed.
+- **R32** (4; tested, high) An empty or missing .ts_ignore still ignores .TagStudio (at any depth), desktop.ini, ._*, .DS_Store, $RECYCLE.BIN, System Volume Information, .Trash*, .fseventsd, .Spotlight-V100, .TemporaryItems and .localized. chat.json, .chatlib, .git, .gitignore, Thumbs.db, hidden files and .tmp files ARE indexed.
+  - Evidence: tested, t5.py kept/ignored lists (the subset present in the test: .TagStudio, desktop.ini, ._x); full list read in ignore.py:19-36, 176-187
+  - For chatlib: chat.json, tags.json and scripts lying in the library root become entries unless ignored. Decide: keep them in .chatlib or add patterns.
+- **R33** (4; read in the code, high) A NEW library gets a template .ts_ignore that contains *.aae, *.json and *.xmp, so .json files are ignored there by default.
+  - Evidence: resources/templates/ts_ignore_template.txt, copied in core/library/alchemy/library.py:561-568
+  - For chatlib: Do not rely on it: existing libraries may have an empty file. Append chatlib's line without removing the user's lines.
+- **R34** (4; tested, high) Adding a pattern does not remove entries that are already indexed. They stay, are not reported as unlinked while the file exists, and their stats are no longer updated; if an ignored file is later deleted, its entry becomes unlinked. TagStudio's 'fix ignored entries' list finds them for manual removal.
+  - Evidence: tested, t5.py: 16 entries before and after, restat 9; IgnoredRegistry listed 8; deleted .chatlib/a.tmp -> unlinked; core/library/alchemy/registries/ignored_registry.py:31-44
+  - For chatlib: If .chatlib was indexed before the pattern was added, chatlib should offer to remove_entries for paths under .chatlib/ (only those).
+- **R35** (5; tested, high) An Entry needs path and fields (a list, may be empty) in the constructor; filename and suffix are derived from path. date_created, date_modified, file_size and date_added may be None. The file is not checked: nonexistent files and absolute paths are accepted.
+  - Evidence: tested, t6.py: Entry(path, fields=[]) stored with NULLs; 'nofile.url' and an absolute path were added; models.py:196-272
+  - For chatlib: chatlib must validate itself: relative path, file exists. Always fill the three stat columns from one stat() call after the file is final, since entries without stats can only be relinked by file name.
+- **R36** (5; tested, high) One duplicate path anywhere in an add_entries call (twice in the call, or already in the DB) refuses the WHOLE call: it returns [], nothing is added, and no exception is raised (only a log line).
+  - Evidence: tested, t6.py: twice in one call -> [] count unchanged; existing + 2 new -> [] count unchanged; library.py:962-970
+  - For chatlib: Filter known paths (NFD + lower case) before the call, treat [] as failure, then re-check each path and retry one by one. An empty list argument raises AssertionError, so skip the call when there is nothing to add.
+- **R37** (5; tested, high) No batch size limit was hit: 100,000 entries in one call succeeded in about 17 s, with ids returned in input order. Removing 100,000 took about 2 s (remove_entries splits by 32,766 ids).
+  - Evidence: tested, t6.py; library.py:957-998; MAX_SQL_VARIABLES 32766
+  - For chatlib: zip(paths, ids) is safe. Use small batches anyway, so one conflict costs less and the write lock stays short while the window is open.
+- **R38** (5; tested, high) Fields passed to the Entry constructor, and tags set on entry.tags before add_entries, are saved in the same transaction as the entry.
+  - Evidence: tested, t6.py: text_fields row and tag_entries row (1000, 5) present after one add_entries call
+  - For chatlib: Adding a chat complete with its tags and fields in one call avoids the 'entry exists but untagged' crash state. The tags approach was tested only with one simple tag.
+- **R39** (5; tested, high) remove_entries deletes the entry and its tag links, text fields and datetime fields; tags themselves and the file on disk stay. Unknown ids and an empty list are ignored silently. Entry ids are never reused (AUTOINCREMENT).
+  - Evidence: tested, t6.py: 0 leftover rows, tag kept, file kept, foreign_key_check clean, next id 100006 after deleting up to 100005; library.py:980-998
+  - For chatlib: The removal loses tags/fields the user added in TagStudio, so read the full entry and save its data first. A stored entry id can be missing but never points to a different new entry.
+- **R40** (6; tested, high) date_created and date_modified are stored as float Unix seconds (UTC, no timezone), exactly the st_birthtime / st_mtime values. date_added is stored as text with microseconds and no timezone; TagStudio uses dt.now(), i.e. local time.
+  - Evidence: tested, t6.py: typeof real, equal to stat(); date_added '2026-12-23 17:09:10.382315' = local time; sync.py:181-190, stat.py:15-26
+  - For chatlib: Use get_date_created/get_date_modified/get_file_size and naive datetime.now(). A timezone-aware UTC datetime is stored with the zone silently dropped, so it would be shown wrong.
+- **R41** (6; tested, high) Stored times that differ from the file's (even by 0.5 microseconds) are simply overwritten by the next refresh; no duplicate, no unlinking.
+  - Evidence: tested, t6.py: 1700000002.0000005 -> 1700000002.0 and NULLs filled in; exact tuple comparison in library.py:819-823
+  - For chatlib: Small differences are harmless while the path is right.
+- **R42** (6; tested, high) Relinking by size+mtime needs exact float equality: an mtime rounded to milliseconds, or NULL stats, means a renamed file is not relinked and becomes an unlinked entry plus an untagged new entry.
+  - Evidence: tested, t6.py e2 (1700000000.123 vs .1234567 -> new b.url, unlinked a.url) and e3 (NULL stats)
+  - For chatlib: Store unrounded stat values and refresh them after every rewrite, or a manual rename by the user will lose the link to the tags.
+
+Surprises:
+
+- **Rx1** update_entry_path (and TagStudio's own auto-relink, which calls it) leaves the filename and suffix columns stale forever; sort by file name and filetype search then use the old name (tested).
+- **Rx2** The open TagStudio window's path cache is never refreshed from the database: after chatlib adds, renames or removes entries, window refreshes can silently fail to add up to 1000 unrelated new files per batch until the library is reopened. The banner count is taken before saving (qt/qt_driver.py:1058), so it would still report them as new (count read, not seen in the GUI).
+- **Rx3** If a path is deleted by chatlib and later exists again while the window is open, the window's stat step raises StaleDataError on every refresh until the library is reopened (tested).
+- **Rx4** The unlinked-entries removal in TagStudio works by ids from the last scan and does not re-check: an entry chatlib repaired in the meantime is still deleted, with its tags (tested).
+- **Rx5** Automatic relinking runs without asking on every sync, and sync_on_open is True by default (core/library/library_settings.py:44, qt/qt_driver.py:1383), so a leftover from a chatlib crash can be relinked, possibly to the wrong chat, as soon as the user opens the library.
+- **Rx6** ripgrep is found on this PC's PATH only through another program's folder (C:\Users\damor\AppData\Local\perplexity\cli\current\rg.EXE, 16.0.0), so which scanner TagStudio uses may change if that program is updated or removed, or if TagStudio is started with a different PATH.
+- **Rx7** With ripgrep, each refresh writes and then deletes .TagStudio/.compiled_ignore (core/library/scanners.py:39-41, 78-80), so a refresh is not read-only on disk.
+- **Rx8** update_entry_path returns True for an entry id that does not exist, and False when the path is already the entry's own (tested).
+- **Rx9** Limits of these tests: the window was simulated by a second Library object in the same Python process, not the real GUI; tests ran on NTFS with made-up chat ids. Test scripts are in C:\Users\damor\AppData\Local\Temp\claude\s\329608623057\scratchpad\understand\refresh\ (h.py, t1.py to t8.py).
+
+## Search
+
+- **S1** (1 precedence; tested, high) NOT binds tightest (next term only), then AND (explicit or implied by a space), then OR. Measured: 'Ta Tb OR Tc' = (Ta AND Tb) OR Tc; 'NOT Ta Tb' = (NOT Ta) AND Tb; 'NOT Ta OR Tb' = (NOT Ta) OR Tb. Round brackets override this, and AND/OR/NOT work in any case.
+  - Evidence: tested with 8 entries holding every combination of 3 tags; core/query_lang/parser.py:36-88
+  - For chatlib: Document it this way. Any query chatlib builds should bracket OR groups and NOT groups.
+- **S2** (1 syntax errors and non-operators; tested, high) These raise ParsingError: 'Ta, Tb', 'Ta OR', 'Ta AND', 'Ta AND AND Tb', 'NOT', '()', '(Ta', 'Ta)', 'tag:', ':Ta', and an unclosed quote. '&', '|', '-Ta' and '!Ta' are not operators; they are read as tag names and return nothing. An empty query returns all entries that are not hidden.
+  - Evidence: tested; core/query_lang/parser.py, tokenizer.py:64
+  - For chatlib: Show a clear message for syntax errors. A mistyped operator gives an empty result, not an error.
+- **S3** (1 ParsingError class; tested, high) ParsingError inherits from BaseException, not Exception, so 'except Exception' does not catch a bad query.
+  - Evidence: tested; core/query_lang/util.py:8; the window catches (Exception, ParsingError) in qt/navigator.py:138-160
+  - For chatlib: chatlib must catch (Exception, ParsingError) around every search, or a typo will crash it mid-run.
+- **S4** (1 quotes and escaping; tested, high) Single and double quotes work the same. Inside quotes, only backslash + backslash, double quote or single quote is an escape; any other backslash stays literal. A quoted value ending in one backslash is 'unterminated'. Outside quotes, backslashes and quotes in the middle of a word are literal (it's, back\slash).
+  - Evidence: tested; core/query_lang/tokenizer.py:64 and __quoted_string
+  - For chatlib: Safe quoting: replace \ with \\, then " with \", then wrap in double quotes.
+- **S5** (1 underscores, spaces, case; tested, high) In tag searches, spaces and underscores are interchangeable in both directions: vintage_story finds 'Vintage Story' and "snake case tag" finds 'snake_case_tag'. Unquoted Vintage Story means two tags, Vintage AND Story. A double space does not match a single space; outer spaces are trimmed.
+  - Evidence: tested; core/library/tag_cache.py tag_ids_by_name and _norm_tag_text
+  - For chatlib: Treat 'A B' and 'A_B' as the same name when checking tags.json for clashes.
+- **S6** (1 whitespace between words; tested, high) Only a normal space ends an unquoted word. 'Ta<TAB>Tb' and 'Ta<no-break space>Tb' are each read as one tag name and return nothing.
+  - Evidence: tested; core/query_lang/tokenizer.py:65 (NOT_IN_ULITERAL)
+  - For chatlib: Reject or normalise tabs, line breaks and no-break spaces in tag names.
+- **S7** (1 field:; tested, high) field:x is a substring match on the field VALUE in text and date fields; it does not match field names. field:x[name=y] also needs the whole field name to equal y. Names with spaces need quotes: field:proj[name="Project Name"]. Underscores do not stand for spaces here, spaces around [ and = are fine, and the only property is 'name' (others raise NotImplementedError).
+  - Evidence: tested; core/library/alchemy/visitors.py:228-240
+  - For chatlib: Prefer one-word field names (Platform, Language). field:""[name=platform] finds entries whose field exists, including an empty string but not a NULL value.
+- **S8** (1 field: case and accents; tested, high) Field value and name matching ignores case only for A-Z. field:caffè matched but field:CAFFÈ did not; field:привет did not match 'ПРИВЕТ'. Composed and decomposed accents are also different: a stored 'cafe'+combining accent is found only by typing that same form. % and _ are literal here.
+  - Evidence: tested; visitors.py:233 (icontains with autoescape)
+  - For chatlib: Normalise field text to NFC before comparing or writing, and record that change in chat.json so both sides agree. Tell the user accented field searches must match case.
+- **S9** (1 path: substring; tested, high) path:x without a * at either end is a substring match on the library-relative path. An all-lowercase query ignores case for A-Z; any capital makes it case-sensitive (path:keylock and path:KeyLock matched, path:KEYLOCK did not). Folder separators / and \ both work.
+  - Evidence: tested; visitors.py:66-86
+  - For chatlib: Suggest lowercase path searches.
+- **S10** (1 path: wildcards leaking in; tested, high) In an all-lowercase path search, % and _ act as wildcards: path:foo_bar also matched fooXbar, and path:_ matched everything. With a capital letter in the query the search uses instr(), so they should be literal there (read, not tested).
+  - Evidence: tested for lowercase; visitors.py:81 (ilike without escaping) versus :86 (instr)
+  - For chatlib: Do not use path:__04444444 as an exact lookup. chatlib should find entries with get_entry_full_by_path or by reading paths.
+- **S11** (1 path: glob and brackets; tested, high) A * at the start or end switches to glob matching of the whole path, where * also crosses folders (path:chats/*, path:*keylock*). A * only in the middle, or a ? alone, is literal. In glob mode [..] is a character set: path:"*[Vintage Story]*" matched every test file, while path:"*[[]Vintage Story]*" matched only the right one. Without *, path:"[Vintage Story]" works as plain text; unquoted path:[Vintage is a syntax error.
+  - Evidence: tested; visitors.py:71-84
+  - For chatlib: For titles starting with [Topic], recommend path:"[Topic]" with quotes and no stars.
+- **S12** (1 path: accents; tested, high) Paths are stored in decomposed Unicode (NFD), so path:caffe also finds 'Caffè'. Lowercase Cyrillic does not find a capitalised name (path:привет found nothing, path:Привет did).
+  - Evidence: tested; core/library/alchemy/db.py:22-25, models.py Entry.__init__
+  - For chatlib: Compare paths after normalising to the same Unicode form; an entry path can differ byte for byte from the file name on disk.
+- **S13** (1 filetype:, mediatype:; tested, high) filetype:url, filetype:URL, filetype:.url and 'filetype: url' all return .url files, including README.URL. mediatype:shortcut returned the same .url set. An unknown type returns nothing.
+  - Evidence: tested; visitors.py filetype and mediatype branches
+  - For chatlib: filetype:url is a safe 'all chats' filter.
+- **S14** (1 special:; tested, high) special:untagged works (any case, with or without a space or quotes). special:empty does not exist in this version: it raises NotImplementedError, as does any other special word.
+  - Evidence: tested; visitors.py special branch handles only 'untagged'
+  - For chatlib: Do not document or use special:empty. To find entries without fields, chatlib must check them itself.
+- **S15** (1 tag_id:; tested, high) tag_id:N matches only entries carrying that exact tag, NOT its descendants. An unknown number returns nothing. tag_id:abc alone raises ValueError, but in 'tag_id:abc Ta' the bad part is silently ignored.
+  - Evidence: tested (parent by name found child entries, tag_id of the same parent did not); visitors.py:64-65 and 176-184
+  - For chatlib: Use tag_id for exact checks only. To include children, search by name or alias.
+- **S16** (2 what a tag word matches; tested, high) A tag word must equal the WHOLE name, shorthand or alias; there is no substring match (vintage and story found nothing for 'Vintage Story'; VS and an alias did).
+  - Evidence: tested; library.py:1198-1203, tag_cache.py tag_ids_by_name
+  - For chatlib: Give tags useful shorthands and aliases. Library.search_tags (the tag picker) is different: it does match substrings and the display name.
+- **S17** (2 case for non-ASCII; tested, high) Tag matching ignores case for all letters tested: CAFFÈ finds caffè, ÜNÏCODE finds Ünïcode, ПРИВЕТ finds Привет, STRASSE finds Straße. Composed and decomposed accents are treated as equal, but accents matter (caffe and unicode found nothing).
+  - Evidence: tested; tag_cache.py _norm_tag_text (strip, casefold, NFC)
+  - For chatlib: chatlib should compare tag names with the same rule: strip, casefold, NFC, then space = underscore.
+- **S18** (2 unknown tag; tested, high) An unknown tag returns nothing without an error. 'Ta Zzz' is empty, 'Ta OR Zzz' equals Ta, and 'NOT Zzz' returns every visible entry.
+  - Evidence: tested; visitors.py:186-189
+  - For chatlib: chatlib's own search should warn about unknown tag words, above all after NOT.
+- **S19** (2 same-named tags; tested, high) With three tags called Mods, 'Mods' returns entries of all three. The quoted display form "Mods (VS)" returns nothing. Unquoted Mods (VS) means Mods AND VS: it found the right entry when VS is a parent of that Mods tag, but it also matched a chat tagged VS plus the Minecraft Mods tag.
+  - Evidence: tested
+  - For chatlib: Do not rely on the display form in searches unless an alias is created for it.
+- **S20** (2 searching one of several same-named tags; tested, high) Two ways work: tag_id:N (exact, no children), or a unique alias. After adding the alias 'VS Mods', vs_mods and "VS Mods" found only that tag; an alias 'Mods (VS)' made "Mods (VS)" work too. In the window, a tag's search action fills in tag_id:N (read, not clicked).
+  - Evidence: tested for queries; qt/controllers/tiles/tag_data.py:167-171 for the window
+  - For chatlib: For each ambiguous name, consider a unique alias in tags.json such as 'VS Mods'.
+- **S21** (3 odd names; tested, high) All 33 odd names tested were found with an escaped double-quoted query: double and single quotes, round and square brackets, colons, commas, =, backslash, 'AND', 'or', 'Not', emoji, %, tab, line break. Example: "say \"hi\"" or 'say "hi"'.
+  - Evidence: tested, all returned exactly the right entry
+  - For chatlib: Nothing needs banning for searchability, but chatlib should print the exact query to type for odd names.
+- **S22** (3 odd names without quotes; tested, high) Found unquoted: it's, C#, R&D, Character.AI, 50%, 🎮, foo:bar, back\slash. Not found unquoted: names with spaces, C++ (old), tag:x. Syntax error unquoted: [WIP], 'a, b', x=y, Not. 'AND' and 'or' work alone, but need quotes inside a longer query.
+  - Evidence: tested
+  - For chatlib: Warn when a new tag name is AND/OR/NOT, contains ( ) [ ] = , or starts with a search prefix such as path: or tag:.
+- **S23** (4 descendants; tested, high) Searching a parent by name finds entries of all descendants at any depth. A diamond (two parents sharing a grandparent) and a tag with parents in two trees were found from every ancestor, with no duplicate results. 'Left Right' found the diamond tag and everything below it.
+  - Evidence: tested with 4 levels; tag_cache.py _with_descendants
+  - For chatlib: Only the most specific tag needs to be put on a chat.
+- **S24** (4 loops; tested, high) add_parent_tag accepted a loop (A parent of B, B parent of A) and returned True; search then finds both from either name without hanging. Making a tag its own parent was refused (False).
+  - Evidence: tested
+  - For chatlib: chatlib must check tags.json for parent loops itself.
+- **S25** (4 hidden tags; tested, high) An entry is left out if it DIRECTLY carries a tag with is_hidden, whatever the query (name, tag_id, path, NOT) and even if it has visible tags too. Hiding is not inherited: an entry tagged only with a child of a hidden tag still shows. The built-in Archived tag (id 0) is hidden.
+  - Evidence: tested; library.py:1112-1117
+  - For chatlib: To hide a whole group, set is_hidden on every tag in it.
+- **S26** (4 hidden entries and chatlib; tested, high) search_library leaves hidden entries out unless BrowsingState(show_hidden_entries=True). The window has its own 'show hidden entries' option, saved in the library settings.
+  - Evidence: tested; enums.py:93, core/library/library_settings.py:53
+  - For chatlib: chatlib must never use a default search to list entries, or archived chats will look missing. Use all_entries() or show_hidden_entries=True.
+- **S27** (5 TextField columns; tested, high) text_fields has id, name (not null), entry_id, value (may be NULL) and is_multiline (not null). There is no position column. Fields came back in id order in my test, but no order is promised by the schema.
+  - Evidence: tested: table definition read from a new library; core/library/alchemy/fields.py:47-70
+  - For chatlib: Do not store or sync a field order. Sort by id when reading.
+- **S28** (5 duplicate field names; tested, high) Several fields with the same name, and even the same value, are allowed on one entry. Names are stored as given: an empty name and a name with outer spaces and a line break were accepted.
+  - Evidence: tested: 10 fields called Platform on one entry
+  - For chatlib: The chat.json format must allow or explicitly refuse repeated names; never assume name -> one value. Validate field names in chatlib.
+- **S29** (5 add a field; tested, high) add_field_to_entries(entry_id or list, TextField(name=, value=, is_multiline=)) stores a copy and returns True, not the new id. With a missing entry it returns False, but it commits entry by entry, so entries earlier in the list keep the new field. It never checks for an existing field.
+  - Evidence: tested; library.py:1513-1536
+  - For chatlib: Call it once per entry, check for an existing field first, check the return value and re-read afterwards.
+- **S30** (5 change a field; tested, high) update_text_field(entry_ids, field, name, value, is_multiline) needs all five arguments and overwrites all three values. It finds the row by field.id AND entry_id, returns None, and does nothing silently if there is no match. It does not check the old value: the last writer wins.
+  - Evidence: tested; library.py:1466-1488
+  - For chatlib: Re-read the field just before updating, compare it with the last synced value, stop on a difference, and verify after writing.
+- **S31** (5 remove a field; tested, high) remove_entry_field(field, entry_ids) deletes by field.id ONLY and ignores entry_ids: passing the wrong entry, or an empty list, still deleted the field. It returns None even if nothing was deleted.
+  - Evidence: tested; library.py:1441-1464
+  - For chatlib: Pass only a field object freshly read from the right entry, and check its entry_id, name and value first.
+- **S32** (5 text stored unchanged; tested, high) Field text comes back identical: outer spaces, \n, \r\n, \r, tabs, emoji, combining accents, U+2028, no-break space, a NUL character, 10,000 characters, empty string and NULL. A lone surrogate raises UnicodeEncodeError, and an integer 5 came back as '5'.
+  - Evidence: tested: 10 values compared for equality, plus the two extra cases
+  - For chatlib: Compare text exactly. Accept only strings, and treat None and '' as different.
+- **S33** (5 refresh and script-made fields; tested, high) A refresh (scan, save new entries, update file stats) left all field rows unchanged, also after a file's content changed and after a file was moved and relinked. New entries get no fields and no tags.
+  - Evidence: tested by calling the sync class directly, not through the window; core/library/sync.py:182-190
+  - For chatlib: Fields are safe across refreshes. An entry the window adds first will have no fields, so chatlib must fill it in.
+- **S34** (5 the window's edit dialog; tested, high) Saving in the window's text dialog can change text. Multiline: \r\n and \r become \n, U+2028 becomes \n, a no-break space becomes a space. Single-line: text is cut at 32,767 characters. NULL becomes ''. Plain \n, tabs, emoji and outer spaces survive.
+  - Evidence: tested by creating the EditText widget off screen and reading saved_data(), not in the running app; qt/controllers/edit_text.py
+  - For chatlib: Write only \n line breaks, avoid no-break spaces, set is_multiline=True for text with line breaks or long text, and never write NULL. Otherwise a harmless save looks like a user edit.
+- **S35** (5 other window actions on fields; tested, medium) In the code, the window changes fields only on user actions: add, edit, remove, paste, mirror and merge. Merging two entries keeps differing values as separate same-named fields but collapses identical ones (P=same twice plus P=diff became two fields).
+  - Evidence: merge tested; the list of actions comes from searching for callers: tile_list.py:329,558-565, qt_driver.py:1150-1163, library.py:2045-2083
+  - For chatlib: After a merge in the window, expect repeated field names; report them instead of picking one.
+- **S36** (6 acceptance test library; tested, high) Results below use 7 entries. c1 '[Vintage Story] KeyLock fork__04444444.url' tags Mods(VS), Code; c2 '[RiftLauncher] backup__14444444.url' tag RiftLauncher (child of Vintage Story); c3 'Caffè e 100% cotone__24444444.url' tag Übersetzung; c4 'MC redstone mods__34444444.url' tags Mods(MC), C++ (old); c5 untagged; c6 tags Private (hidden), Code; c7 tags Character.AI (child of Roleplay), AND. The Mods tags are children of Vintage Story (VS) and Minecraft (MC), with aliases 'VS Mods' and 'MC Mods'. Fields: Platform = Claude (c1, c3), ChatGPT (c2), Claude Code (c4); Project Name = 'Key [Lock]' (c1).
+  - Evidence: tested in my scratch library
+  - For chatlib: Use this as the test fixture; all ids are made up.
+- **S37** (6 tests 1-4 (tags); tested, high) (1) Mods -> c1, c4. (2) "VS Mods" -> c1. (3) VS NOT Mods -> c2 (found through its child tag). (4) tag_id:<id of Vintage Story> -> nothing, because no entry carries that tag directly.
+  - Evidence: tested
+  - For chatlib: Covers same-named tags, aliases, descendants and the tag_id exception.
+- **S38** (6 tests 5-8 (names, precedence, hidden); tested, high) (5) "C++ (old)" -> c4, while unquoted C++ (old) -> nothing. (6) Roleplay AND "AND" -> c7. (7) ÜBERSETZUNG -> c3. (8) Code -> c1, or c1 and c6 with hidden entries shown.
+  - Evidence: tested
+  - For chatlib: Covers quoting, an operator word as a tag, non-ASCII case and hidden tags.
+- **S39** (6 tests 9-12 (path, field, NOT); tested, high) (9) path:"[Vintage Story]" -> c1. (10) field:"key [lock]"[name="project name"] -> c1. (11) NOT (Mods Code) -> c2, c3, c4, c5, c7, while NOT Mods Code -> nothing (c6 only with hidden shown). (12) field:claude[name=platform] -> c1, c3, c4, because 'Claude Code' contains 'claude'.
+  - Evidence: tested
+  - For chatlib: Covers brackets, quoted field names, NOT precedence and substring field matching.
+
+Surprises:
+
+- **Sx1** Field ids are reused, which can lose data. text_fields has no AUTOINCREMENT, so after the newest field is deleted the next one gets the same id. Tested with two Library objects on one library: A deleted x's field and added one to y (same id); B, still holding the old field object, 'removed' it from x and y's new field was deleted. An open window could do the same with a tile it is still showing. Change fields with update_text_field instead of delete + add, and avoid removing fields while the window is open.
+- **Sx2** An already open library does not see tags another process adds or renames, because names, aliases and parents are cached in memory (core/library/tag_cache.py). Tested with a second Library object: a tag added by the first was not found by name, and after a rename the new name found nothing, until the library was reopened. tag_id:, special:untagged, field: and the is_hidden flag were up to date at once. After tag changes chatlib should tell the user to reopen the library, and chatlib itself should open a fresh Library for each run.
+- **Sx3** Last writer wins on fields: a stale edit from a second Library object overwrote a newer value with no warning (tested). So an edit dialog left open in the window can undo a chatlib write; the next chatlib run must detect and report this, not assume its earlier write survived.
+- **Sx4** In the window's search box, the suggestions for 'tag:' insert the tag name without quotes (qt/controllers/search_bar.py, _update_completions; read, not tested in the app). For a name with spaces, the resulting query would mean several separate words and usually find nothing.
+- **Sx5** add_tag strips spaces around the name and shorthand (tested: '  padded  ' was stored as 'padded'), but field names are not stripped. Strip tag names in tags.json too, or the two sides will never compare equal.
+- **Sx6** A search repeating one parent tag 2,000 times failed with a database error. Not a realistic query, but chatlib should not build very long AND/OR searches; look entries up by id or path instead.

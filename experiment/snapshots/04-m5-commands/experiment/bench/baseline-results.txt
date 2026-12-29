@@ -1,0 +1,48 @@
+== run 1
+    7.225 s  import TagStudio + Qt
+    2.931 s  write 4000 .url files
+    0.072 s  create library
+    0.613 s  add 120 tags
+    1.048 s  add 4000 entries, one call
+    0.644 s  tag, one call per chat (sample)
+    0.554 s  fields, one call per field (sample)
+    1.084 s  tag the rest, one call per tag
+    0.473 s  read every entry with tags and fields
+    0.023 s  reopen library
+    0.031 s  backup database
+    0.003 s  tag one chat (median of 20)
+    0.032 s  write + read chat.json
+   12.870 s  => projected: tag 4000 chats one by one
+   11.076 s  => projected: 8000 fields one by one
+== run 2
+    1.581 s  import TagStudio + Qt
+    2.836 s  write 4000 .url files
+    0.063 s  create library
+    0.566 s  add 120 tags
+    1.095 s  add 4000 entries, one call
+    0.712 s  tag, one call per chat (sample)
+    0.564 s  fields, one call per field (sample)
+    0.990 s  tag the rest, one call per tag
+    0.471 s  read every entry with tags and fields
+    0.018 s  reopen library
+    0.035 s  backup database
+    0.004 s  tag one chat (median of 20)
+    0.039 s  write + read chat.json
+   14.241 s  => projected: tag 4000 chats one by one
+   11.286 s  => projected: 8000 fields one by one
+== run 3
+    1.675 s  import TagStudio + Qt
+    2.761 s  write 4000 .url files
+    0.090 s  create library
+    0.628 s  add 120 tags
+    1.138 s  add 4000 entries, one call
+    0.667 s  tag, one call per chat (sample)
+    0.562 s  fields, one call per field (sample)
+    1.061 s  tag the rest, one call per tag
+    0.503 s  read every entry with tags and fields
+    0.018 s  reopen library
+    0.032 s  backup database
+    0.003 s  tag one chat (median of 20)
+    0.038 s  write + read chat.json
+   13.330 s  => projected: tag 4000 chats one by one
+   11.241 s  => projected: 8000 fields one by one

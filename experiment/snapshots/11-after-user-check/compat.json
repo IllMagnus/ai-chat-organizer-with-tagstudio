@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "tested": [
+    {
+      "release_tag": "v9.7.0-pr1",
+      "app_version": "9.7.0rc1",
+      "db_version": 502,
+      "source_dir": "v9.7.0-pr1",
+      "result": "ok",
+      "runs": [
+        {
+          "os": "Windows 11",
+          "date": "2026-12-24",
+          "qt": "real",
+          "p2": "80/80"
+        },
+        {
+          "os": "Windows 11",
+          "date": "2026-12-24",
+          "qt": "stand-in",
+          "p2": "80/80"
+        },
+        {
+          "os": "Linux",
+          "date": "2026-12-14",
+          "qt": "stand-in",
+          "p2": "44/44"
+        }
+      ],
+      "fingerprint": "a1a23617318067a2b909751f57b757da"
+    }
+  ]
+}

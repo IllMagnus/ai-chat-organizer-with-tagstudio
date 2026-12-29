@@ -1,0 +1,27 @@
+# Local only: original hand-over snapshot (holds real chat ids and titles)
+start context/
+
+# TagStudio source copies (downloaded releases, large)
+tagstudio-src/
+
+# Personal editor setup
+*.code-workspace
+.vscode/
+
+# Python: one venv per TagStudio release (Q3-b)
+.venvs/
+__pycache__/
+*.pyc
+
+# Scratch libraries made by the P2 tests
+p2-scratch-*/
+
+# Fake libraries for development (R1, R6) and pytest's scratch folders (R4)
+dev-libraries/
+tests/scratch/
+
+# This computer's state, written by chatlib.py check (C6-a)
+state.json
+
+# Temp files of chatlib's safe JSON writes, left only if the computer stops mid-write (X7)
+*.tmp

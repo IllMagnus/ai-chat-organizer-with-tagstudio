@@ -1,0 +1,1233 @@
+[
+ {
+  "name": "Programming Language",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [],
+  "disambiguation": null,
+  "category": true
+ },
+ {
+  "name": "Spoken Language",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [],
+  "disambiguation": null,
+  "category": true
+ },
+ {
+  "name": "Status",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [],
+  "disambiguation": null,
+  "category": true
+ },
+ {
+  "name": "Place",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [],
+  "disambiguation": null,
+  "category": true
+ },
+ {
+  "name": "C",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "C#",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "C++",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "C++ (old)",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "F#",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": ".NET",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "R",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Lua",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Python",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Rust",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Go",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": "Programming Language",
+  "category": false
+ },
+ {
+  "name": "SQL",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "x_y script",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "back\\slash",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "a, b; c",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Programming Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Board Games",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Games"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Go",
+  "shorthand": null,
+  "aliases": [
+   "Baduk",
+   "Weiqi",
+   "囲碁"
+  ],
+  "parents": [
+   "Board Games"
+  ],
+  "disambiguation": "Board Games",
+  "category": false
+ },
+ {
+  "name": "AND",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "or",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Not",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "tag:x",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "path:here",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "[WIP]",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "(round)",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "{curly}",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "say \"hi\"",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "it's",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "50% done",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "%PATH%",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "$HOME",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "`tick`",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "1 = 1",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "#hash",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "@home",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "-dash",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "~tilde",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "*star*",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "?",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "…",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "<html>",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "a|b",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "R&D",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "__dunder__",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "2026",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "3.14",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Italian",
+  "shorthand": null,
+  "aliases": [
+   "Italiano"
+  ],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "English",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "日本語",
+  "shorthand": null,
+  "aliases": [
+   "Japanese"
+  ],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "한국어",
+  "shorthand": null,
+  "aliases": [
+   "Korean"
+  ],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Русский",
+  "shorthand": null,
+  "aliases": [
+   "Russian"
+  ],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "العربية",
+  "shorthand": null,
+  "aliases": [
+   "Arabic"
+  ],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Ünïcode",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Straße",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "ﬁ ligature",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "naïve",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Spoken Language"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "🎮",
+  "shorthand": null,
+  "aliases": [
+   "gaming"
+  ],
+  "parents": [
+   "Games"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "👨‍👩‍👧 Family",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "❤️",
+  "shorthand": null,
+  "aliases": [
+   "love"
+  ],
+  "parents": [
+   "Status"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Caffè",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Caffe",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Stardew Valley",
+  "shorthand": "SV",
+  "aliases": [],
+  "parents": [
+   "Games"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Skyrim",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Games"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Windows",
+  "shorthand": "Win",
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Linux",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Server",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Home",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Mods",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Skyrim"
+  ],
+  "disambiguation": "Skyrim",
+  "category": false
+ },
+ {
+  "name": "Mods",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Stardew Valley"
+  ],
+  "disambiguation": "Stardew Valley",
+  "category": false
+ },
+ {
+  "name": "Saves",
+  "shorthand": null,
+  "aliases": [
+   "Saves (VS)"
+  ],
+  "parents": [
+   "Vintage Story"
+  ],
+  "disambiguation": "Vintage Story",
+  "category": false
+ },
+ {
+  "name": "Saves",
+  "shorthand": null,
+  "aliases": [
+   "Saves (MC)"
+  ],
+  "parents": [
+   "Minecraft"
+  ],
+  "disambiguation": "Minecraft",
+  "category": false
+ },
+ {
+  "name": "Saves",
+  "shorthand": null,
+  "aliases": [
+   "Saves (SV)"
+  ],
+  "parents": [
+   "Stardew Valley"
+  ],
+  "disambiguation": "Stardew Valley",
+  "category": false
+ },
+ {
+  "name": "Saves",
+  "shorthand": null,
+  "aliases": [
+   "Saves (Skyrim)"
+  ],
+  "parents": [
+   "Skyrim"
+  ],
+  "disambiguation": "Skyrim",
+  "category": false
+ },
+ {
+  "name": "Launcher",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Vintage Story"
+  ],
+  "disambiguation": "Vintage Story",
+  "category": false
+ },
+ {
+  "name": "Launcher",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Minecraft"
+  ],
+  "disambiguation": "Minecraft",
+  "category": false
+ },
+ {
+  "name": "Setup",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Windows",
+   "Status"
+  ],
+  "disambiguation": "Windows",
+  "category": false
+ },
+ {
+  "name": "Setup",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Linux",
+   "Status"
+  ],
+  "disambiguation": "Linux",
+  "category": false
+ },
+ {
+  "name": "Setup",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Server",
+   "Status"
+  ],
+  "disambiguation": "Server",
+  "category": false
+ },
+ {
+  "name": "Setup",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Home",
+   "Status"
+  ],
+  "disambiguation": "Home",
+  "category": false
+ },
+ {
+  "name": "Harmony",
+  "shorthand": null,
+  "aliases": [
+   "Lib.Harmony"
+  ],
+  "parents": [
+   "Mods (VS)",
+   "C#"
+  ],
+  "disambiguation": "Mods (VS)",
+  "category": false
+ },
+ {
+  "name": "Fabric",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Mods (MC)"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Forge",
+  "shorthand": null,
+  "aliases": [
+   "NeoForge"
+  ],
+  "parents": [
+   "Mods (MC)"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Visual Studio",
+  "shorthand": "VS",
+  "aliases": [
+   "Rift"
+  ],
+  "parents": [
+   "Code"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Extensions",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Visual Studio"
+  ],
+  "disambiguation": "Visual Studio",
+  "category": false
+ },
+ {
+  "name": "Level 1",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 2",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 1"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 3",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 2"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 4",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 3"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 5",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 4"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 6",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 5"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 7",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 6"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 8",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 7"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 9",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 8"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 10",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 9"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 11",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 10"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Level 12",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Level 11"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Science",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Physics",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Science"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Mathematics",
+  "shorthand": "Maths",
+  "aliases": [],
+  "parents": [
+   "Science"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Mathematical Physics",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Physics",
+   "Mathematics"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Crossroads",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Science",
+   "Games",
+   "Caffè",
+   "Level 7",
+   "Italian",
+   "R&D",
+   "Go (Board Games)"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Many names",
+  "shorthand": null,
+  "aliases": [
+   "name 1",
+   "name 2",
+   "name 3",
+   "name 4",
+   "name 5",
+   "name 6",
+   "name 7",
+   "name 8",
+   "name 9",
+   "name 10",
+   "name 11",
+   "name 12"
+  ],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "A tag with a very long name, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, until here",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Ireland",
+  "shorthand": "IE",
+  "aliases": [],
+  "parents": [
+   "Place"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Dublin",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Ireland"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Galway",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Ireland"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Roleplay",
+  "shorthand": "RP",
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Outbreak",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Roleplay"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Media Tools",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Stickers",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Media Tools"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "FFmpeg",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Media Tools"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Cloud",
+  "shorthand": null,
+  "aliases": [
+   "VPS",
+   "Oracle Cloud",
+   "OCI"
+  ],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Personal",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Unused",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [
+   "Topic"
+  ],
+  "disambiguation": null,
+  "category": false
+ },
+ {
+  "name": "Lonely",
+  "shorthand": null,
+  "aliases": [],
+  "parents": [],
+  "disambiguation": null,
+  "category": false
+ }
+]

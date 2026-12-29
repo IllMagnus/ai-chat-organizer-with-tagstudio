@@ -1,0 +1,450 @@
+[
+ {
+  "id": "00000251-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000251-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Minecraft] installation",
+  "tags": [
+   "Claude",
+   "English"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000252-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000252-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[RiftLauncher] worldbuilding sheet",
+  "tags": [
+   "Claude",
+   "Mods (MC)",
+   "Caffe",
+   "Roleplay"
+  ],
+  "fields": {
+   "Date": "2026-01-01",
+   "Language": "Lua"
+  }
+ },
+ {
+  "id": "00000253-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000253-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Physics] what's next?",
+  "tags": [
+   "Claude",
+   "Mods (SV)",
+   "Saves (VS)"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000254-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000254-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Home server] first ideas",
+  "tags": [
+   "Claude",
+   "Level 7",
+   "Level 4"
+  ],
+  "fields": {
+   "Date": "2026-03-03"
+  }
+ },
+ {
+  "id": "00000255-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000255-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[日本語] installation",
+  "tags": [
+   "Claude"
+  ],
+  "fields": {
+   "Language": "Lua",
+   "Notes": "Line one\nline two\n\nafter an empty line"
+  }
+ },
+ {
+  "id": "00000256-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000256-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Ireland] fork and performance",
+  "tags": [
+   "Claude",
+   "R&D",
+   "Games"
+  ],
+  "fields": {
+   "Date": "2026-05-05"
+  }
+ },
+ {
+  "id": "00000257-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000257-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[日本語] long discussion",
+  "tags": [
+   "Claude",
+   "ﬁ ligature",
+   "Straße",
+   "C"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000258-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000258-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Oracle Cloud] cleanup",
+  "tags": [
+   "Claude",
+   "Mods (SV)",
+   "Saves (MC)",
+   "{curly}"
+  ],
+  "fields": {
+   "Date": "2026-07-07",
+   "Language": "Lua"
+  }
+ },
+ {
+  "id": "00000259-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000259-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[日本語] first ideas",
+  "tags": [
+   "Claude",
+   "Saves (VS)",
+   "naïve",
+   "…",
+   "Level 8",
+   "Crossroads"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000260-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000260-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Oracle Cloud] installation",
+  "tags": [
+   "Claude",
+   "Roleplay"
+  ],
+  "fields": {
+   "Date": "2026-09-09"
+  }
+ },
+ {
+  "id": "00000261-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000261-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Chat organization] 🎮 night",
+  "tags": [
+   "Claude",
+   "(round)",
+   "50% done"
+  ],
+  "fields": {
+   "Language": "Rust"
+  }
+ },
+ {
+  "id": "00000262-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000262-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Translation] 🎮 night",
+  "tags": [
+   "Claude",
+   "~tilde",
+   "1 = 1",
+   "3.14",
+   "Forge"
+  ],
+  "fields": {
+   "Date": "2026-11-11"
+  }
+ },
+ {
+  "id": "00000263-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000263-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Ireland] crash (again)",
+  "tags": [
+   "Claude",
+   "Linux",
+   "Saves (Skyrim)"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000264-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000264-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Save editing] crash (again)",
+  "tags": [
+   "Claude",
+   "Level 7",
+   "Level 5",
+   "Cloud",
+   "Science",
+   "C++ (old)",
+   "Media Tools",
+   "A tag with a very long name, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, until here",
+   "~tilde"
+  ],
+  "fields": {
+   "Date": "2026-01-13",
+   "Language": "English"
+  }
+ },
+ {
+  "id": "00000265-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000265-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Translation] first ideas",
+  "tags": [
+   "Claude",
+   "Level 4"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000266-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000266-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[FFmpeg] long discussion",
+  "tags": [],
+  "fields": {
+   "Date": "2026-03-15"
+  }
+ },
+ {
+  "id": "00000267-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000267-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Physics] cleanup",
+  "tags": [
+   "Claude",
+   "A tag with a very long name, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, which goes on and on, until here"
+  ],
+  "fields": {
+   "Language": "Python"
+  }
+ },
+ {
+  "id": "00000268-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000268-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Oracle Cloud] fork and performance",
+  "tags": [
+   "Claude"
+  ],
+  "fields": {
+   "Date": "2026-05-17"
+  }
+ },
+ {
+  "id": "00000269-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000269-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Physics] comparison of options",
+  "tags": [
+   "Claude",
+   "Server",
+   "Vintage Story",
+   "Lua"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000270-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000270-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Minecraft] it's \"done\"",
+  "tags": [
+   "Claude",
+   "Spoken Language",
+   "back\\slash",
+   "Level 1",
+   "tag:x",
+   "Saves (VS)"
+  ],
+  "fields": {
+   "Date": "2026-07-19",
+   "Language": "Lua"
+  }
+ },
+ {
+  "id": "00000271-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000271-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[日本語] crash (again)",
+  "tags": [
+   "Claude",
+   "C++ (old)",
+   "Outbreak"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000272-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000272-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Oracle Cloud] installation",
+  "tags": [
+   "Claude"
+  ],
+  "fields": {
+   "Date": "2026-09-21",
+   "Notes": "100% sure; costs = 5 €"
+  }
+ },
+ {
+  "id": "00000273-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000273-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Ashen Rot] 🎮 night",
+  "tags": [
+   "Claude"
+  ],
+  "fields": {
+   "Language": "Rust"
+  }
+ },
+ {
+  "id": "00000274-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000274-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Skyrim] comparison of options",
+  "tags": [
+   "Claude",
+   "Launcher (VS)",
+   "*star*",
+   "한국어"
+  ],
+  "fields": {
+   "Date": "2026-11-23"
+  }
+ },
+ {
+  "id": "00000275-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000275-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Translation] review & fixes",
+  "tags": [
+   "Claude",
+   "it's",
+   "Forge",
+   "C#",
+   "?",
+   "%PATH%"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000276-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000276-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Vintage Story] what's next?",
+  "tags": [
+   "Claude",
+   "Saves (Skyrim)",
+   "`tick`"
+  ],
+  "fields": {
+   "Date": "2026-01-25",
+   "Language": "Rust"
+  }
+ },
+ {
+  "id": "00000277-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000277-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Chat organization] error when starting",
+  "tags": [
+   "Claude",
+   "Launcher (MC)",
+   "Spoken Language",
+   "Stickers",
+   "Mathematical Physics",
+   "Level 4",
+   "日本語",
+   "Go (Programming Language)",
+   "?"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "00000278-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000278-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[日本語] review & fixes",
+  "tags": [
+   "Claude",
+   "#hash"
+  ],
+  "fields": {
+   "Date": "2026-03-27"
+  }
+ },
+ {
+  "id": "00000279-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000279-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Minecraft] backup and restore",
+  "tags": [
+   "Claude",
+   "❤️",
+   "한국어"
+  ],
+  "fields": {
+   "Language": "English"
+  }
+ },
+ {
+  "id": "00000280-4444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/00000280-4444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Translation] bug hunt: part 280",
+  "tags": [
+   "Claude",
+   "C++ (old)",
+   "Vintage Story"
+  ],
+  "fields": {
+   "Date": "2026-05-01"
+  }
+ },
+ {
+  "id": "77777777-1444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/77777777-1444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Twins] same title",
+  "tags": [
+   "Claude"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "77777777-2444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/77777777-2444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Twins] same title",
+  "tags": [
+   "Claude"
+  ],
+  "fields": {}
+ },
+ {
+  "id": "77777777-3444-4444-4444-444444444444",
+  "url": "https://claude.ai/chat/77777777-3444-4444-4444-444444444444",
+  "platform": "Claude",
+  "title": "[Twins] other title",
+  "tags": [
+   "Claude"
+  ],
+  "fields": {}
+ }
+]

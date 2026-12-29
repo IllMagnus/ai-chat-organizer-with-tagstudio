@@ -1,0 +1,1447 @@
+{
+ "format": 1,
+ "chats": [
+  {
+   "id": "Px0151MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-151-Px0151MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Physics] it's \"done\"",
+   "tags": [
+    "Perplexity",
+    "*star*",
+    "-dash",
+    "Saves (MC)",
+    "Level 3"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0152MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-152-Px0152MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[日本語] bug hunt: part 152",
+   "tags": [],
+   "fields": {
+    "Date": "2026-09-13"
+   }
+  },
+  {
+   "id": "Px0153MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-153-Px0153MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Go] worldbuilding sheet",
+   "tags": [
+    "Perplexity",
+    "Stardew Valley"
+   ],
+   "fields": {
+    "Language": "English",
+    "Notes": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  {
+   "id": "Px0154MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-154-Px0154MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Ireland] long discussion",
+   "tags": [
+    "Perplexity",
+    "`tick`",
+    "RiftLauncher"
+   ],
+   "fields": {
+    "Date": "2026-11-15"
+   }
+  },
+  {
+   "id": "Px0155MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-155-Px0155MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[RiftLauncher] 🎮 night",
+   "tags": [
+    "Perplexity",
+    "Level 3",
+    "-dash"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0156MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-156-Px0156MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Physics] bug hunt: part 156",
+   "tags": [
+    "Perplexity",
+    "Setup (Linux)",
+    "Personal",
+    "Level 3"
+   ],
+   "fields": {
+    "Date": "2026-01-17",
+    "Language": "Rust"
+   }
+  },
+  {
+   "id": "Px0157MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-157-Px0157MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Skyrim] comparison of options",
+   "tags": [
+    "Perplexity",
+    "Go (Board Games)"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0158MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-158-Px0158MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Go] worldbuilding sheet",
+   "tags": [
+    "Perplexity",
+    "Level 10",
+    "tag:x",
+    "{curly}",
+    "Launcher (MC)",
+    "Ünïcode"
+   ],
+   "fields": {
+    "Date": "2026-03-19"
+   }
+  },
+  {
+   "id": "Px0159MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-159-Px0159MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Physics] fork and performance",
+   "tags": [
+    "Perplexity",
+    "2026",
+    "العربية",
+    "Fabric"
+   ],
+   "fields": {
+    "Language": "Lua"
+   }
+  },
+  {
+   "id": "Px0160MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-160-Px0160MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Minecraft] what's next?",
+   "tags": [
+    "Perplexity",
+    "Science",
+    "Level 9",
+    ".NET",
+    "Level 2",
+    "Server",
+    "Level 10",
+    "Python",
+    "Mods (VS)"
+   ],
+   "fields": {
+    "Date": "2026-05-21"
+   }
+  },
+  {
+   "id": "Px0161MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-161-Px0161MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Go] fork and performance",
+   "tags": [
+    "Perplexity",
+    "Python",
+    "Go (Programming Language)",
+    "Level 2"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0162MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-162-Px0162MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Oracle Cloud] it's \"done\"",
+   "tags": [
+    "Perplexity",
+    "Status",
+    "`tick`",
+    "Science",
+    "Mods (Skyrim)",
+    "C"
+   ],
+   "fields": {
+    "Date": "2026-07-23",
+    "Language": "C#"
+   }
+  },
+  {
+   "id": "Px0163MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-163-Px0163MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Vintage Story] cleanup",
+   "tags": [
+    "Perplexity",
+    "<html>",
+    "F#",
+    "Mods (VS)"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0164MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-164-Px0164MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Chat organization] crash (again)",
+   "tags": [
+    "Perplexity",
+    "?",
+    "Mods (SV)",
+    "Server",
+    "50% done",
+    "Galway",
+    "Go (Board Games)",
+    "Lua",
+    "F#"
+   ],
+   "fields": {
+    "Date": "2026-09-25",
+    "Project Name": "Key [Lock] = fork"
+   }
+  },
+  {
+   "id": "Px0165MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-165-Px0165MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Go] error when starting",
+   "tags": [
+    "Perplexity",
+    "Level 1",
+    "Board Games"
+   ],
+   "fields": {
+    "Language": "Python"
+   }
+  },
+  {
+   "id": "Px0166MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-166-Px0166MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Chat organization] worldbuilding sheet",
+   "tags": [
+    "Perplexity",
+    "Launcher (MC)",
+    "Level 8",
+    "-dash"
+   ],
+   "fields": {
+    "Date": "2026-11-27"
+   }
+  },
+  {
+   "id": "Px0167MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-167-Px0167MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Oracle Cloud] worldbuilding sheet",
+   "tags": [
+    "Perplexity",
+    "a, b; c"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0168MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-168-Px0168MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Home server] what's next?",
+   "tags": [
+    "Perplexity",
+    "3.14",
+    "C",
+    "Level 8",
+    "Python",
+    "~tilde"
+   ],
+   "fields": {
+    "Date": "2026-01-01",
+    "Language": "Italiano"
+   }
+  },
+  {
+   "id": "Px0169MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-169-Px0169MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Ashen Rot] review & fixes",
+   "tags": [
+    "Perplexity",
+    "SQL"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0170MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-170-Px0170MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[FFmpeg] list of 100% safe settings",
+   "tags": [
+    "Perplexity",
+    "Status",
+    "<html>"
+   ],
+   "fields": {
+    "Date": "2026-03-03",
+    "Notes": "🎮 🎮 🎮 🎮 🎮 ok"
+   }
+  },
+  {
+   "id": "Px0171MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-171-Px0171MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Vintage Story] it's \"done\"",
+   "tags": [],
+   "fields": {
+    "Language": "C#"
+   }
+  },
+  {
+   "id": "Px0172MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-172-Px0172MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Ireland] fork and performance",
+   "tags": [
+    "Perplexity"
+   ],
+   "fields": {
+    "Date": "2026-05-05"
+   }
+  },
+  {
+   "id": "Px0173MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-173-Px0173MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[日本語] fork and performance",
+   "tags": [
+    "Perplexity",
+    "👨‍👩‍👧 Family",
+    "AND",
+    "ﬁ ligature"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0174MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-174-Px0174MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[RiftLauncher] cleanup",
+   "tags": [
+    "Perplexity",
+    "Mathematical Physics",
+    "2026",
+    "ﬁ ligature"
+   ],
+   "fields": {
+    "Date": "2026-07-07",
+    "Language": "English"
+   }
+  },
+  {
+   "id": "Px0175MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-175-Px0175MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Translation] error when starting",
+   "tags": [
+    "Perplexity",
+    "Setup (Server)",
+    "say \"hi\"",
+    "🎮",
+    "a, b; c"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0176MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-176-Px0176MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Minecraft] question about paths",
+   "tags": [
+    "Perplexity",
+    "$HOME"
+   ],
+   "fields": {
+    "Date": "2026-09-09"
+   }
+  },
+  {
+   "id": "Px0177MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-177-Px0177MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Home server] it's \"done\"",
+   "tags": [
+    "Perplexity",
+    "Caffè",
+    "Rust"
+   ],
+   "fields": {
+    "Language": "Lua"
+   }
+  },
+  {
+   "id": "Px0178MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-178-Px0178MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Translation] it's \"done\"",
+   "tags": [
+    "Perplexity",
+    "Ireland",
+    "Level 2"
+   ],
+   "fields": {
+    "Date": "2026-11-11"
+   }
+  },
+  {
+   "id": "Px0179MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-179-Px0179MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Home server] installation",
+   "tags": [
+    "Perplexity",
+    "{curly}",
+    "(round)",
+    "Level 5",
+    "Setup (Linux)",
+    "Lua",
+    "Games",
+    "F#",
+    "Not"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0180MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-180-Px0180MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[日本語] cleanup",
+   "tags": [
+    "Perplexity",
+    "Stickers",
+    "Code"
+   ],
+   "fields": {
+    "Date": "2026-01-13",
+    "Language": "Lua"
+   }
+  },
+  {
+   "id": "Px0181MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-181-Px0181MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Oracle Cloud] first ideas",
+   "tags": [
+    "Perplexity",
+    "Spoken Language"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0182MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-182-Px0182MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Ashen Rot] bug hunt: part 182",
+   "tags": [
+    "Perplexity",
+    "FFmpeg",
+    "AND",
+    "a, b; c"
+   ],
+   "fields": {
+    "Date": "2026-03-15"
+   }
+  },
+  {
+   "id": "Px0183MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-183-Px0183MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Ireland] fork and performance",
+   "tags": [
+    "Perplexity",
+    "Lua"
+   ],
+   "fields": {
+    "Language": "Python"
+   }
+  },
+  {
+   "id": "Px0184MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-184-Px0184MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Home server] what's next?",
+   "tags": [
+    "Perplexity",
+    "R",
+    "Mods (SV)",
+    "*star*",
+    "English",
+    "#hash"
+   ],
+   "fields": {
+    "Date": "2026-05-17"
+   }
+  },
+  {
+   "id": "Px0185MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-185-Px0185MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Save editing] long discussion",
+   "tags": [
+    "Perplexity",
+    "Stardew Valley",
+    "Level 1",
+    "Code",
+    "Cloud",
+    "2026",
+    "Physics",
+    "Python",
+    "or"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0186MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-186-Px0186MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[日本語] error when starting",
+   "tags": [
+    "Perplexity",
+    "Status",
+    "Saves (VS)",
+    "__dunder__"
+   ],
+   "fields": {
+    "Date": "2026-07-19",
+    "Language": "Rust"
+   }
+  },
+  {
+   "id": "Px0187MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-187-Px0187MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[RiftLauncher] question about paths",
+   "tags": [
+    "Perplexity",
+    "Setup (Linux)",
+    "#hash",
+    "Media Tools",
+    "日本語",
+    "👨‍👩‍👧 Family"
+   ],
+   "fields": {
+    "Notes": "100% sure; costs = 5 €"
+   }
+  },
+  {
+   "id": "Px0188MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-188-Px0188MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Stickers] worldbuilding sheet",
+   "tags": [
+    "Perplexity",
+    "naïve"
+   ],
+   "fields": {
+    "Date": "2026-09-21"
+   }
+  },
+  {
+   "id": "Px0189MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-189-Px0189MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[FFmpeg] list of 100% safe settings",
+   "tags": [
+    "Perplexity",
+    "R&D",
+    "Saves (Skyrim)"
+   ],
+   "fields": {
+    "Language": "Italiano"
+   }
+  },
+  {
+   "id": "Px0190MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-190-Px0190MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Physics] installation",
+   "tags": [],
+   "fields": {
+    "Date": "2026-11-23"
+   }
+  },
+  {
+   "id": "Px0191MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-191-Px0191MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[RiftLauncher] first ideas",
+   "tags": [
+    "Perplexity"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0192MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-192-Px0192MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Translation] backup and restore",
+   "tags": [
+    "Perplexity",
+    "C",
+    "x_y script",
+    "1 = 1"
+   ],
+   "fields": {
+    "Date": "2026-01-25",
+    "Language": "English"
+   }
+  },
+  {
+   "id": "Px0193MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-193-Px0193MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Chat organization] long discussion",
+   "tags": [
+    "Perplexity",
+    "{curly}"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0194MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-194-Px0194MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Skyrim] backup and restore",
+   "tags": [
+    "Perplexity",
+    "Mods (VS)",
+    "Setup (Server)",
+    "Level 8",
+    "$HOME",
+    "1 = 1"
+   ],
+   "fields": {
+    "Date": "2026-03-27"
+   }
+  },
+  {
+   "id": "Px0195MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-195-Px0195MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Minecraft] cleanup",
+   "tags": [
+    "Perplexity",
+    "Home",
+    "a, b; c",
+    "or"
+   ],
+   "fields": {
+    "Language": "Python"
+   }
+  },
+  {
+   "id": "Px0196MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-196-Px0196MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[日本語] cleanup",
+   "tags": [
+    "Perplexity",
+    "Mods (MC)"
+   ],
+   "fields": {
+    "Date": "2026-05-01"
+   }
+  },
+  {
+   "id": "Px0197MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-197-Px0197MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Ireland] installation",
+   "tags": [
+    "Perplexity",
+    "Outbreak",
+    "Mathematical Physics"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0198MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-198-Px0198MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Chat organization] question about paths",
+   "tags": [
+    "Perplexity"
+   ],
+   "fields": {
+    "Date": "2026-07-03",
+    "Language": "C#"
+   }
+  },
+  {
+   "id": "Px0199MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-199-Px0199MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Save editing] installation",
+   "tags": [
+    "Perplexity",
+    "Level 3",
+    "Physics"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0200MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-200-Px0200MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[FFmpeg] Caffè notes",
+   "tags": [
+    "Perplexity",
+    "日本語",
+    "Fabric"
+   ],
+   "fields": {
+    "Date": "2026-09-05"
+   }
+  },
+  {
+   "id": "Px0201MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-201-Px0201MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[RiftLauncher] fork and performance",
+   "tags": [
+    "Perplexity",
+    "a, b; c"
+   ],
+   "fields": {
+    "Language": "Rust"
+   }
+  },
+  {
+   "id": "Px0202MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-202-Px0202MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Physics] 🎮 night",
+   "tags": [
+    "Perplexity",
+    "Setup (Home)",
+    "ﬁ ligature",
+    "%PATH%",
+    "x_y script",
+    "or"
+   ],
+   "fields": {
+    "Date": "2026-11-07"
+   }
+  },
+  {
+   "id": "Px0203MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-203-Px0203MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Ireland] bug hunt: part 203",
+   "tags": [
+    "Perplexity",
+    "العربية",
+    "it's",
+    "say \"hi\"",
+    "[WIP]"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "Px0204MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-204-Px0204MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[RiftLauncher] cleanup",
+   "tags": [
+    "Perplexity",
+    "naïve",
+    "Physics",
+    "SQL"
+   ],
+   "fields": {
+    "Date": "2026-01-09",
+    "Language": "English",
+    "Notes": "🎮 🎮 🎮 🎮 🎮 ok"
+   }
+  },
+  {
+   "id": "Px0205MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-205-Px0205MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Oracle Cloud] fork and performance",
+   "tags": [
+    "Perplexity",
+    "Mods (SV)"
+   ],
+   "fields": {
+    "Project Name": "Key [Lock] = fork"
+   }
+  },
+  {
+   "id": "Px0206MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-206-Px0206MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Minecraft] question about paths",
+   "tags": [
+    "Perplexity",
+    "__dunder__",
+    "Mods (SV)",
+    "Setup (Win)",
+    "*star*"
+   ],
+   "fields": {
+    "Date": "2026-03-11"
+   }
+  },
+  {
+   "id": "Px0207MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-207-Px0207MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Stickers] 🎮 night",
+   "tags": [
+    "Perplexity",
+    "Linux",
+    "Mods (MC)",
+    "Windows",
+    "Level 9"
+   ],
+   "fields": {
+    "Language": "Rust"
+   }
+  },
+  {
+   "id": "Px0208MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-208-Px0208MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Go] Caffè notes",
+   "tags": [
+    "Perplexity",
+    "Mods (VS)",
+    "a, b; c",
+    "R",
+    "Mods (SV)",
+    "Cloud"
+   ],
+   "fields": {
+    "Date": "2026-05-13"
+   }
+  },
+  {
+   "id": "Px0209MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-209-Px0209MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[Home server] question about paths",
+   "tags": [],
+   "fields": {}
+  },
+  {
+   "id": "Px0210MadeUpIdForTests",
+   "url": "https://www.perplexity.ai/search/made-up-search-210-Px0210MadeUpIdForTests00",
+   "platform": "Perplexity",
+   "title": "[RiftLauncher] installation",
+   "tags": [
+    "Perplexity",
+    "`tick`"
+   ],
+   "fields": {
+    "Date": "2026-07-15",
+    "Language": "Rust"
+   }
+  },
+  {
+   "id": "00000211-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-1?hist=00000211-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Skyrim] cleanup",
+   "tags": [
+    "Character.AI",
+    "日本語"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000212-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-2?hist=00000212-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Physics] cleanup",
+   "tags": [
+    "Character.AI",
+    "Personal",
+    "tag:x",
+    "Launcher (MC)",
+    "Level 4"
+   ],
+   "fields": {
+    "Date": "2026-09-17"
+   }
+  },
+  {
+   "id": "00000213-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-3?hist=00000213-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Minecraft] installation",
+   "tags": [
+    "Character.AI",
+    "C++",
+    "Rust",
+    "Ireland",
+    "back\\slash",
+    "Crossroads",
+    "Launcher (VS)",
+    "FFmpeg",
+    "Visual Studio"
+   ],
+   "fields": {
+    "Language": "Italiano"
+   }
+  },
+  {
+   "id": "00000214-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-4?hist=00000214-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Ashen Rot] long discussion",
+   "tags": [
+    "Character.AI",
+    "Launcher (MC)",
+    "AND",
+    "Level 9",
+    "Русский",
+    "<html>",
+    "Windows",
+    ".NET",
+    "`tick`"
+   ],
+   "fields": {
+    "Date": "2026-11-19"
+   }
+  },
+  {
+   "id": "00000215-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-5?hist=00000215-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[日本語] what's next?",
+   "tags": [
+    "Character.AI",
+    "Level 10",
+    "or"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000216-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-6?hist=00000216-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Oracle Cloud] crash (again)",
+   "tags": [
+    "Character.AI",
+    "Lua",
+    "Programming Language",
+    "Rust",
+    "FFmpeg",
+    "back\\slash",
+    "Mods (MC)",
+    "👨‍👩‍👧 Family",
+    "Code"
+   ],
+   "fields": {
+    "Date": "2026-01-21",
+    "Language": "C#"
+   }
+  },
+  {
+   "id": "00000217-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-0?hist=00000217-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Go] backup and restore",
+   "tags": [
+    "Character.AI",
+    "naïve",
+    "say \"hi\""
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000218-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-1?hist=00000218-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Ireland] fork and performance",
+   "tags": [
+    "Character.AI",
+    "Python",
+    "Go (Board Games)",
+    "Level 3"
+   ],
+   "fields": {
+    "Date": "2026-03-23"
+   }
+  },
+  {
+   "id": "00000219-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-2?hist=00000219-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[RiftLauncher] comparison of options",
+   "tags": [
+    "Character.AI",
+    "AND",
+    "👨‍👩‍👧 Family",
+    ".NET"
+   ],
+   "fields": {
+    "Language": "C#"
+   }
+  },
+  {
+   "id": "00000220-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-3?hist=00000220-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Home server] question about paths",
+   "tags": [
+    "Character.AI",
+    "{curly}",
+    "Go (Board Games)",
+    "Saves (SV)",
+    "Dublin"
+   ],
+   "fields": {
+    "Date": "2026-05-25"
+   }
+  },
+  {
+   "id": "00000221-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-4?hist=00000221-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Oracle Cloud] first ideas",
+   "tags": [
+    "Character.AI"
+   ],
+   "fields": {
+    "Notes": "100% sure; costs = 5 €"
+   }
+  },
+  {
+   "id": "00000222-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-5?hist=00000222-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Save editing] error when starting",
+   "tags": [
+    "Character.AI",
+    "Media Tools"
+   ],
+   "fields": {
+    "Date": "2026-07-27",
+    "Language": "English"
+   }
+  },
+  {
+   "id": "00000223-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-6?hist=00000223-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Physics] list of 100% safe settings",
+   "tags": [
+    "Character.AI",
+    "50% done",
+    "*star*",
+    "Go (Programming Language)",
+    "日本語",
+    "Windows",
+    "Stickers",
+    "Place",
+    "#hash"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000224-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-0?hist=00000224-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Physics] it's \"done\"",
+   "tags": [
+    "Character.AI",
+    "Level 4",
+    "Lua",
+    "3.14",
+    "{curly}"
+   ],
+   "fields": {
+    "Date": "2026-09-01"
+   }
+  },
+  {
+   "id": "00000225-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-1?hist=00000225-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Oracle Cloud] worldbuilding sheet",
+   "tags": [
+    "Character.AI",
+    "Level 9",
+    "Level 8",
+    "Mods (Skyrim)",
+    "Windows",
+    "Stardew Valley",
+    "Harmony (Mods)",
+    "👨‍👩‍👧 Family",
+    "Mathematical Physics"
+   ],
+   "fields": {
+    "Language": "Lua"
+   }
+  },
+  {
+   "id": "00000226-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-2?hist=00000226-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Stickers] cleanup",
+   "tags": [
+    "Character.AI",
+    "Русский",
+    "Vintage Story"
+   ],
+   "fields": {
+    "Date": "2026-11-03"
+   }
+  },
+  {
+   "id": "00000227-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-3?hist=00000227-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Minecraft] Caffè notes",
+   "tags": [
+    "Character.AI",
+    "Fabric",
+    "Home",
+    "Level 12",
+    "Personal"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000228-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-4?hist=00000228-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[FFmpeg] error when starting",
+   "tags": [],
+   "fields": {
+    "Date": "2026-01-05",
+    "Language": "C#"
+   }
+  },
+  {
+   "id": "00000229-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-5?hist=00000229-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Ashen Rot] worldbuilding sheet",
+   "tags": [
+    "Character.AI",
+    "Extensions (VS)",
+    "Linux"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000230-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-6?hist=00000230-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Ashen Rot] crash (again)",
+   "tags": [
+    "Character.AI",
+    "Rust",
+    "Dublin",
+    "Mods (MC)"
+   ],
+   "fields": {
+    "Date": "2026-03-07"
+   }
+  },
+  {
+   "id": "00000231-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-0?hist=00000231-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Stickers] review & fixes",
+   "tags": [
+    "Character.AI",
+    "Level 1",
+    "Mods (MC)"
+   ],
+   "fields": {
+    "Language": "Lua"
+   }
+  },
+  {
+   "id": "00000232-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-1?hist=00000232-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Home server] error when starting",
+   "tags": [
+    "Character.AI",
+    "Code",
+    "English",
+    "Roleplay",
+    "👨‍👩‍👧 Family",
+    "Mods (Skyrim)",
+    "Harmony (Mods)",
+    "Mods (MC)",
+    "العربية"
+   ],
+   "fields": {
+    "Date": "2026-05-09"
+   }
+  },
+  {
+   "id": "00000233-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-2?hist=00000233-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Save editing] comparison of options",
+   "tags": [
+    "Character.AI",
+    "Level 7",
+    "Python",
+    "Launcher (VS)",
+    "<html>",
+    "Forge",
+    "*star*",
+    "Skyrim",
+    "?"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000234-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-3?hist=00000234-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Minecraft] review & fixes",
+   "tags": [
+    "Character.AI",
+    "Mathematical Physics",
+    "#hash",
+    "Saves (VS)",
+    "Straße"
+   ],
+   "fields": {
+    "Date": "2026-07-11",
+    "Language": "Italiano"
+   }
+  },
+  {
+   "id": "00000235-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-4?hist=00000235-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Stickers] installation",
+   "tags": [
+    "Character.AI",
+    "Spoken Language",
+    "RiftLauncher",
+    "Ireland"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000236-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-5?hist=00000236-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Translation] comparison of options",
+   "tags": [
+    "Character.AI",
+    "RiftLauncher",
+    "ﬁ ligature",
+    "__dunder__",
+    "Setup (Server)"
+   ],
+   "fields": {
+    "Date": "2026-09-13"
+   }
+  },
+  {
+   "id": "00000237-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-6?hist=00000237-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Vintage Story] it's \"done\"",
+   "tags": [
+    "Character.AI",
+    "@home",
+    "Caffè",
+    "`tick`"
+   ],
+   "fields": {
+    "Language": "English"
+   }
+  },
+  {
+   "id": "00000238-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-0?hist=00000238-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[RiftLauncher] comparison of options",
+   "tags": [
+    "Character.AI",
+    "Level 2"
+   ],
+   "fields": {
+    "Date": "2026-11-15",
+    "Notes": "100% sure; costs = 5 €"
+   }
+  },
+  {
+   "id": "00000239-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-1?hist=00000239-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Skyrim] installation",
+   "tags": [
+    "Character.AI",
+    "it's"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000240-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-2?hist=00000240-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[FFmpeg] question about paths",
+   "tags": [
+    "Character.AI",
+    "…",
+    "C++ (old)",
+    "FFmpeg"
+   ],
+   "fields": {
+    "Date": "2026-01-17",
+    "Language": "C#"
+   }
+  },
+  {
+   "id": "00000241-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-3?hist=00000241-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Oracle Cloud] question about paths",
+   "tags": [
+    "Character.AI",
+    "Games",
+    "Launcher (MC)",
+    "path:here",
+    "Outbreak"
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000242-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-4?hist=00000242-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Ireland] comparison of options",
+   "tags": [
+    "Character.AI",
+    "$HOME",
+    "Cloud"
+   ],
+   "fields": {
+    "Date": "2026-03-19"
+   }
+  },
+  {
+   "id": "00000243-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-5?hist=00000243-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[日本語] error when starting",
+   "tags": [
+    "Character.AI",
+    "?"
+   ],
+   "fields": {
+    "Language": "Python"
+   }
+  },
+  {
+   "id": "00000244-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-6?hist=00000244-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Vintage Story] Caffè notes",
+   "tags": [
+    "Character.AI",
+    "Ünïcode"
+   ],
+   "fields": {
+    "Date": "2026-05-21"
+   }
+  },
+  {
+   "id": "00000245-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-0?hist=00000245-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Skyrim] comparison of options",
+   "tags": [
+    "Character.AI",
+    "say \"hi\""
+   ],
+   "fields": {}
+  },
+  {
+   "id": "00000246-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-1?hist=00000246-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Stickers] Caffè notes",
+   "tags": [
+    "Character.AI",
+    "Windows",
+    "Galway"
+   ],
+   "fields": {
+    "Date": "2026-07-23",
+    "Language": "English",
+    "Project Name": "Key [Lock] = fork"
+   }
+  },
+  {
+   "id": "00000247-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-2?hist=00000247-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Ireland] fork and performance",
+   "tags": [],
+   "fields": {}
+  },
+  {
+   "id": "00000248-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-3?hist=00000248-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[FFmpeg] fork and performance",
+   "tags": [
+    "Character.AI",
+    "👨‍👩‍👧 Family",
+    "<html>",
+    "Server"
+   ],
+   "fields": {
+    "Date": "2026-09-25"
+   }
+  },
+  {
+   "id": "00000249-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-4?hist=00000249-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Physics] crash (again)",
+   "tags": [
+    "Character.AI",
+    "Level 5",
+    "Setup (Home)"
+   ],
+   "fields": {
+    "Language": "Rust"
+   }
+  },
+  {
+   "id": "00000250-4444-4444-4444-444444444444",
+   "url": "https://character.ai/chat/made_up-character-5?hist=00000250-4444-4444-4444-444444444444",
+   "platform": "Character.AI",
+   "title": "[Physics] what's next?",
+   "tags": [
+    "Character.AI",
+    "Many names"
+   ],
+   "fields": {
+    "Date": "2026-11-27"
+   }
+  }
+ ]
+}

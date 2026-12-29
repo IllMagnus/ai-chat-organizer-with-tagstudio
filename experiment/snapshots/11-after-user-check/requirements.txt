@@ -1,0 +1,9 @@
+# Tools for chatlib's own tests, installed into a release's environment (see README "Running the tests"):
+#   .venvs\v9.7.0-pr1\Scripts\python -m pip install -r requirements.txt
+# What chatlib itself needs is installed by `chatlib.py test`, in the versions TagStudio's own
+# pyproject.toml asks for.
+pytest==9.0.3
+# runs the tests on several processor cores at once
+pytest-xdist==3.9.0
+# the speed tests (experiment/bench/speed.py): see when the computer is busy
+psutil==7.2.2

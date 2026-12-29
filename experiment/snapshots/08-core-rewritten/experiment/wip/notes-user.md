@@ -1,0 +1,85 @@
+# Notes of the reviewer "user", stopped before it reported
+
+Only what it wrote between its steps. Not checked.
+
+- 18:44 Now the settings file, which README step 2 asks me to edit.
+- 18:45 First, what a newcomer would type: the help, and `init` before the setting is filled in.
+- 18:45 That message speaks of a "go-live (step G)" that the README never mentions. I'll note it, and now read the per-command help as the README suggests.
+- 18:45 The help is mostly readable, though "(W1)", "(Q2)" and "(K2a)" mean nothing to me. Now step 2, starting with the most typical mistake: pasting a Windows path with backslashes.
+- 18:45 The message says "Invalid \escape", which only a programmer would understand. Let me check the sneakier version: a path where the backslash happens to be "valid" (`\n`, `\t`).
+- 18:45 Now the correct setting, then `init` twice (the README says it is safe to repeat).
+- 18:46 The library is there. Day 1: tags, following the README, then my own.
+- 18:46 Good so far. Now a second game with its own `Mods`, a tag typo I will fix later, and tags for the other two sites.
+- 18:47 `VS` is now the short name of two tags. Let me see what that does to `--tag VS`, then add chats with the usual mistakes.
+- 18:47 Clear message. I made "Visual Studio" by mistake, so I delete its line in `tags.json` by hand and sync.
+- 18:48 Option A here tells me to edit "this tag" in `tags.json`, but the tag isn't in that file (nothing was written). Let me check, then follow B, copied exactly.
+- 18:48 B works. Now adding chats with the typical mistakes, from the three sites.
+- 18:49 The program can't read the id from Perplexity or Character.AI links; the README never says so. The message tells me to add `--id`. I follow it.
+- 18:50 The `"real"` quotes in my title vanished silently (PowerShell did that, but nothing warns me), and an id of 3 letters was accepted. Now the same chat twice and wrong ids.
+- 18:50 A wrong id and even a whole link pasted as id are accepted with "DONE". Let me see what came out, and whether I can work with that chat.
+- 18:50 It says the chat is "not in chat.json" although it is (I only corrected its id). I follow A exactly as printed.
+- 18:50 That crashed halfway ("This write isn't finished"). Let me look at the folder, then do what it says: run the next command.
+- 18:51 After two crashes the third run finished it. That needs a clean, minimal repeat in a second library to be sure what triggers it.
+- 18:51 Confirmed with a clean library: the exact printed command crashes twice. I note it and continue my week, now fixing the other wrong id with `remove` and `add`.
+- 18:53 Fields work well. Now tag and untag with mistakes.
+- 18:53 Next day: the import. First a table with `;` between the columns (as Excel saves it in many countries), written by hand with several mistakes.
+- 18:53 The cause (two tags in one cell of a `;` file need quotes) is for me to guess. I fix that line and go on.
+- 18:53 The report is good, except line 6: it says "add --id", which `import` doesn't have. I try it anyway, as told, and then add an `id` column.
+- 18:54 Now the comma version, with a title that has a comma in it, an umlaut saved the way Excel's plain "CSV" does (not UTF-8), and a wrong file name.
+- 18:54 Import is good. Day 4: editing by hand. First the typo `Recepies`, corrected in `tags.json` only, then a forgotten comma.
+- 18:55 The comma is missing at the end of line 79, but I'm sent to line 80. Now: does `restore` still work while a file is broken? And smart quotes from a word processor, a missing bracket, an emptied file.
+- 18:55 I restore the newest backup, as the list tells me, and look at whether everything is there.
+- 18:55 `--dry-run` doesn't exist for `restore`, although the README says every writing command has it. Now the real restore.
+- 18:56 Restore worked and told me the next step. I sync, then delete a chat by hand from `chat.json` and see what sync asks.
+- 18:56 I decide to keep the chat after all and copy the printed command.
+- 18:56 Three printed "keep" commands. I copy each exactly; two are for Perplexity and Character.AI.
+- 18:57 The two for Perplexity and Character.AI fail exactly as printed. I add the ids myself and look at what remains.
+- 18:57 I already did A for "Gale", yet sync still says it is "not in chat.json". The only way out is B, which threatens to delete it. I copy B.
+- 18:57 Now a few more hand edits: a new title, an alias, a parent that doesn't exist, a chat copied inside the file and only half changed.
+- 18:57 I added a new chat by hand, and it claims TagStudio "deleted" it. I follow B ("recommended if you don't know them").
+- 18:58 That all works. I put `tags.json` back, then prepare the helper that acts like TagStudio's window. For that I look up the names in TagStudio's source (read-only).
+- 18:58 Now the helper, one script inside my copy, which plays TagStudio's window.
+-  Now the helper, one script inside my copy, which plays TagStudio's window.
+- 18:59 The helper works and shows what TagStudio would show. Now I "click" around in TagStudio: take a tag off, add one, change a field, set Favorite, delete a tag, delete an entry.
+- 18:59 Clear on the whole. I keep TagStudio's side for everything, following each line exactly, in the printed order (first the hand edit for `Python`).
+- 18:59 A typical slip (the comma of the line before stays). I fix it and continue.
+- 19:00 Keeping TagStudio's side worked. Now a second round of changes in TagStudio, which I will overwrite.
+- 19:00 Now I overwrite TagStudio's side, copying B exactly (the code came from the dry run).
+- 19:01 Both worked, and my Favorite and Note survived. Round three: rename a tag in TagStudio and also use it on a chat there, then keep TagStudio's side, in the printed order.
+- 19:01 Now a change in TagStudio followed by an ordinary command (not sync) on the same chat, and on another chat.
+- 19:02 I really want to remove that chat (B), and for the two sync differences I mix: keep one, overwrite the other.
+- 19:02 The code protects me from overwriting something I hadn't seen. Now I regret removing the Müsli chat and use `restore`.
+- 19:03 Restored with everything, even Favorite. A harder case: in TagStudio I delete a tag that other tags and several chats use. First I overwrite (bring it back).
+- 19:03 Bringing it back worked. Now the same deletion, but keeping TagStudio's side, following every ASK line exactly.
+- 19:04 Following A exactly leads into a contradiction: it told me to set `"disambiguation": null`, and now refuses that. I try to get out by following the new message (give it another parent).
+- 19:04 A now repeats the same impossible advice: a circle. Only B gets me out.
+- 19:04 The old alias "Mods (BG3)" stayed, and no "Mods (Games)" was added. The README says you search with that bracket name, so I check TagStudio's search with my helper.
+- 19:04 The README's searches all work, but the tag now shown as `Mods (Games)` can't be found by that name. Next: delete a chat in TagStudio the usual way (file and entry), and move/rename a file there.
+- 19:04 I keep one deletion (copied command) and overwrite the other.
+- 19:05 Now I rename a shortcut in Explorer, and put a stray file into `chats\`.
+- 19:05 It coped well. I clean up my stray files and look at `check` (offline only) and its notes.
+- 19:05 Some natural variations in the order of words, `--tags` instead of `--tag`, and a title that begins with a dash.
+- 19:06 The usage line shows `--tag` before `LINK TITLE`, but writing it in that order fails. More hand edits now, in the small second library, so that the outputs stay short.
+- 19:06 The same chat is now both "deleted" and "still there". I follow B, as printed.
+- 19:06 The code noticed my Favorite in between; very good. Now B with the new code.
+- 19:07 Now titles that are hard for Windows: only upper/lower case changed, very long, emoji, a dot at the end, only signs.
+- 19:07 File names are handled very well. One more table, as Excel would really save it (empty rows as `;;;;`, tags with a comma, headers with capitals, a column without a name, a line break in a cell).
+- 19:07 A wrong column name is the most likely Excel mistake ("every other column becomes a field"). I try `Tag` instead of `tags`.
+- 19:07 `tag` is understood. One more try with names it can't know (`labels`, `Dat`), to see whether the dry run warns me that they become fields.
+- 19:08 The dry run doesn't mention that three columns become fields, and importing the corrected table then does nothing. I note it. Next: deleting a tag by hand that a chat uses, in both files.
+- 19:08 Making a tag by copying a line in `tags.json` is natural too; the copied `ts_id` stays the same then.
+- 19:08 Now a tag that I first made in TagStudio's window and used there, and then want in chatlib as well.
+- 19:09 Restore once more: going back to before an import, and then undoing that restore.
+- 19:09 The files of the undone import stay behind; the note names them but not what to do. I import the corrected table on top of that.
+- 19:09 What if `chat.json` is missing, or was saved empty but valid?
+- 19:09 I put the file back. Then two last checks of README claims: a write that is cut off (Ctrl+C / power cut), and two commands at once.
+- 19:10 The cut-off import was finished correctly. But it claims "TagStudio seems to have this library open", and I never opened it. Does that false belief stay, and does it block `restore`?
+- 19:10 The false note appears once after a killed write. A natural reaction to a crash is `restore`, so I test exactly that.
+- 19:10 Restore after a crash works, but 113 leftover files stay in `chats\`. A few remaining questions around tags with brackets, `init --dry-run`, and field-name typos.
+- 19:11 One more look at the id crash, since fixing a wrong id is so natural: what if I mixed up the ids of two chats and swap them by hand?
+- 19:11 Without any question asked, this crashed and TagStudio's entry of "paint a wall" is gone, its tag merged into "tax form". Let me see whether the next runs repair it.
+- 19:12 That is a real loss without any question: my Favorite and Note jumped to the other chat. I check whether swapping two titles by hand (an equally likely correction) has the same problem.
+- 19:13 Only ids are dangerous. What does `import` say when a row's link and id belong to two different chats in the list?
+- 19:13 Last: do printed commands survive titles with `"`, `$` and other special signs? I import such titles, delete the chats by hand and copy what sync prints.
+- 19:13 Printed commands survive all signs. I check which Perplexity and Character.AI link forms can be read without `--id`, and a link with an extra piece at the end.
+- 19:14 PowerShell 7 isn't here, so I can't test it. Two last hand-edit slips in the small library: a tag in the wrong case, and a tag without its square brackets.

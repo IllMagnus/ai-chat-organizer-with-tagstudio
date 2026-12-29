@@ -1,0 +1,191 @@
+{
+ "newtag": [
+  {
+   "name": "Platform",
+   "shorthand": null,
+   "aliases": [],
+   "parents": [],
+   "disambiguation": null,
+   "category": true
+  },
+  {
+   "name": "Claude",
+   "shorthand": null,
+   "aliases": [],
+   "parents": [
+    "Platform"
+   ],
+   "disambiguation": null,
+   "category": false
+  },
+  {
+   "name": "Perplexity",
+   "shorthand": "PPX",
+   "aliases": [],
+   "parents": [
+    "Platform"
+   ],
+   "disambiguation": null,
+   "category": false
+  },
+  {
+   "name": "Character.AI",
+   "shorthand": "CAI",
+   "aliases": [
+    "C.AI",
+    "character ai"
+   ],
+   "parents": [
+    "Platform"
+   ],
+   "disambiguation": null,
+   "category": false
+  },
+  {
+   "name": "Topic",
+   "shorthand": null,
+   "aliases": [],
+   "parents": [],
+   "disambiguation": null,
+   "category": true
+  },
+  {
+   "name": "Games",
+   "shorthand": null,
+   "aliases": [],
+   "parents": [
+    "Topic"
+   ],
+   "disambiguation": null,
+   "category": false
+  },
+  {
+   "name": "Vintage Story",
+   "shorthand": "VS",
+   "aliases": [
+    "VStory"
+   ],
+   "parents": [
+    "Games"
+   ],
+   "disambiguation": null,
+   "category": false
+  },
+  {
+   "name": "Minecraft",
+   "shorthand": "MC",
+   "aliases": [],
+   "parents": [
+    "Games"
+   ],
+   "disambiguation": null,
+   "category": false
+  },
+  {
+   "name": "Mods",
+   "shorthand": null,
+   "aliases": [
+    "Modding"
+   ],
+   "parents": [
+    "Vintage Story"
+   ],
+   "disambiguation": "Vintage Story",
+   "category": false
+  },
+  {
+   "name": "Mods",
+   "shorthand": null,
+   "aliases": [],
+   "parents": [
+    "Minecraft"
+   ],
+   "disambiguation": "Minecraft",
+   "category": false
+  },
+  {
+   "name": "RiftLauncher",
+   "shorthand": null,
+   "aliases": [
+    "Rift"
+   ],
+   "parents": [
+    "Vintage Story"
+   ],
+   "disambiguation": null,
+   "category": false
+  },
+  {
+   "name": "Code",
+   "shorthand": null,
+   "aliases": [
+    "Programming",
+    "Coding"
+   ],
+   "parents": [
+    "Topic"
+   ],
+   "disambiguation": null,
+   "category": false
+  }
+ ],
+ "add": [
+  [
+   "04444444-4444-4444-4444-444444444444",
+   "[Vintage Story] KeyLock fork cleanup pass",
+   [
+    "Claude",
+    "vstory",
+    "Mods (VS)",
+    "c#"
+   ],
+   [
+    "Language=C#",
+    "Date=2026-12-08"
+   ]
+  ],
+  [
+   "14444444-4444-4444-4444-444444444444",
+   "[RiftLauncher] installation backup restore",
+   [
+    "Claude",
+    "riftlauncher",
+    "Launcher (VS)"
+   ],
+   []
+  ],
+  [
+   "24444444-4444-4444-4444-444444444444",
+   "[Outbreak] worldbuilding sheet review",
+   [
+    "Claude",
+    "RP",
+    "Outbreak"
+   ],
+   [
+    "Notes=characters\nplaces"
+   ]
+  ],
+  [
+   "34444444-4444-4444-4444-444444444444",
+   "[Translation] Italian transcription and English translation",
+   [
+    "Claude",
+    "Italiano",
+    "English"
+   ],
+   []
+  ],
+  [
+   "44444444-4444-4444-4444-444444444444",
+   "[Chat organization] Organizing and labeling chats",
+   [
+    "Claude"
+   ],
+   [
+    "Date=2026-12-11"
+   ]
+  ]
+ ],
+ "tag_with_semicolon": []
+}
