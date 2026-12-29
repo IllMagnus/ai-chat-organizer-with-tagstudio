@@ -1,6 +1,6 @@
 # TagStudio research notes (P1 + P2)
 
-Chat ID: 2026-12-12 16:46. Last updated 2026-12-14.
+Chat ID: 2026-12-12 16:46. Last updated 2026-12-23 (§9–§11).
 Researched against **TagStudio v9.7.0 Pre-Release 1** (git tag `v9.7.0-pr1`, released 10 Dec 2026), the user's installed version. Sources: the repo cloned at that tag (`docs/`, `src/tagstudio/core/`), the GitHub releases page, the user's install folder, and two test scripts (`p2_test.py`, `p2_test2.py`).
 Read together with `../AI-NOTES.md` (hub: state, next steps) and `design.md` (decisions). Test scripts are in `../tests/`. This file holds the technical facts. It's also raw material for the TagStudio guide, but it isn't that guide.
 
@@ -70,9 +70,9 @@ Not supported directly. Options at this version:
 ## 7. Decisions taken from this research (2026-12-14)
 
 - **II1. Renaming:** `chatlib.py rename` (rename the file, then `update_entry_path`) is **approved**. TagStudio's auto-relink exists, but it isn't reliable for our files (P2-6).
-- **II2. A3:** **approved**. The script calls TagStudio's own functions (section 8) and contains no database logic of its own.
+- **II2. A3:** **approved**. The script calls TagStudio's own functions (section 8) and contains no database logic of its own (one exception since M3: the file name column, design.md §4).
 - **II3. Version safety:** **approved**. Offline source copy per version, `compat.json`, `check` requires an exact match (the one exception: a fallback the user confirmed once, Q2), an optional online check with the user choosing whether to update, and a fallback to the last working version. Design in section 9.
-- **II4. GUI open while the script writes:** no detection. After any write, the script just **reminds the user to refresh** TagStudio.
+- **II4. GUI open while the script writes:** no detection. After any write, the script just **reminds the user to refresh** TagStudio. *Replaced 2026-12-23:* chatlib says to **reopen the library**, and only if TagStudio has it open (§11).
 - **II5. Disambiguation:** `tags.json` gets an entry naming the one parent that's ticked, for generic names that repeat under different topics (Mods, Launcher, Saves). Since 2026-12-15 required for repeated names (J1, design.md §5).
 - **II6. For the future:** native URL entries (9.8) could replace the `.url` files, and the official CLI (9.9) could replace A3.
 - **D1. Qt import: "both".** Install PySide6 with the script's packages (the normal path). At startup the script tries the real Qt import, and if Qt is missing or broken it registers the stand-in helper and says so (P2-1).
@@ -89,7 +89,7 @@ Test scripts `p2_test.py` (36 checks) and `p2_test2.py` (8 checks). Run with Pyt
 
 **What works (A3 confirmed)**
 
-| Job in `chatlib.py` | TagStudio call | Result |
+| Job | TagStudio call | Result |
 | --- | --- | --- |
 | Create / open the library | `Library().open_library(dir)` | New library at DB version 502 |
 | Add a chat's `.url` file | `add_entries([Entry(path=rel_path, fields=[], date_created, date_modified, file_size, date_added)])` | Works with `[ ]` in names. Adding the same path twice is refused: it returns `[]` and logs "IntegrityError" (expected). |
@@ -104,6 +104,8 @@ Test scripts `p2_test.py` (36 checks) and `p2_test2.py` (8 checks). Run with Pyt
 | Search (testing) | `search_library(BrowsingState.from_search_query(q), page_size=None).ids` | All 14 test searches correct, e.g. `"Vintage Story"` (finds the RiftLauncher child), `VS`, `Rift`, `"Vintage Story" Mods`, `Code NOT RiftLauncher`, `field: c#[name=language]`, `special: untagged`, `path: "[Vintage Story]"`, `filetype: url` |
 | Close | `lib.close()` | — |
 
+`chatlib.py` as built reads all tags with `search_tags("")` and `get_cached_tag`, works out the shown names itself and makes its own backups (design.md §4); `p2_test3.py` tests the calls it added.
+
 Entry stats come from `tagstudio.core.utils.stat`: `get_date_created`, `get_date_modified`, `get_file_size` (pass an `os.stat_result`).
 
 **Things to know (each affects the design)**
@@ -112,7 +114,7 @@ Entry stats come from `tagstudio.core.utils.stat`: `get_date_created`, `get_date
 - **P2-2. Import order.** `tagstudio.core.library.alchemy.library` must be imported **before** `...alchemy.constants`, or SQLAlchemy fails with "expression 'Entry' failed to locate a name".
 - **P2-3. Installing.** The source has to be installed as a package (`pip install --no-deps -e <source dir>`), because TagStudio reads its own version from package metadata (otherwise: `PackageNotFoundError: tagstudio`). Dependencies the core needs: SQLAlchemy, structlog, humanfriendly, ujson, pydantic, toml, platformdirs, wcmatch, semver, typing_extensions, plus PySide6 for the Qt path. None of the media packages. Steps in section 10.
 - **P2-4. Tag names aren't unique.** `add_tag` creates duplicates without complaint, so `chatlib.py` must look tags up before creating them. Generic names like "Mods" return several tags, so the script needs the parent (or a stored TagStudio tag id) to pick the right one. Settled by D2/F2 (design.md §5).
-- **P2-5. Refresh is safe.** After the script adds entries, TagStudio's own refresh keeps them: no duplicates, nothing unlinked. Extra files in the library root (`chat.json`, `chatlib.py`, `.md`) get indexed too, since `.ts_ignore` is empty.
+- **P2-5. TagStudio's own refresh keeps what the script added**, if the library is opened after the write: no duplicates, nothing unlinked. For a window that was open meanwhile, see §11. Extra files in the library root (`chat.json`, `chatlib.py`, `.md`) get indexed too, since `.ts_ignore` is empty.
 - **P2-6. Auto-relink is fragile for us.** A single plain rename followed by a refresh was relinked, with its tags kept. But **every `.url` file is exactly 85 bytes** (all claude.ai chat links are the same length), so the match relies on the modified time alone. Two chats renamed with identical size and time were **not** relinked: they stayed unlinked (test T2b). That's why decision II1 holds.
 - **P2-7. Paths:** see section 5.
 
@@ -144,24 +146,46 @@ The files are defined in [design.md §5, "File formats"](design.md#file-formats-
    - Library DB > source DB → **stop**: TagStudio was updated, so a new source copy and a re-test are needed.
    - Library DB < source DB → **stop**: the source is newer and would upgrade the library.
    - App ≠ source but DB equal → **ask** the user (probably safe, but untested).
-5. **Online (optional):** look up the latest TagStudio release on GitHub, including pre-releases (the user runs a pre-release). If it's newer than the app, tell the user and let them choose: update now (get that release's "Source code (zip)" as `tagstudio-src\<tag>\`, build a new venv `.venvs\<tag>\` and pass both P2 tests there, add the release to `compat.json` → `tested`, install the new app, then `check --set-active <tag>`) or keep using the offline copy. A newer release seen earlier is noted on every run, also when GitHub can't be reached (N4).
+5. **Online (optional):** look up the latest TagStudio release on GitHub, including pre-releases (the user runs a pre-release). If it's newer than the app, tell the user and let them choose: update now (get that release's "Source code (zip)" as `tagstudio-src\<tag>\`, run `chatlib.py test <tag>`, which builds its venv, passes all P2 scripts there and adds the release to `compat.json` → `tested`, install the new app, then `check --set-active <tag>`) or keep using the offline copy. A newer release seen earlier is noted on every run, also when GitHub can't be reached (N4).
 6. **Offline:** skip step 5 and say so.
 7. **Failed re-test (user's note; designed 2026-12-17 as Q2, design.md §4):** library DB version unchanged → fall back to the last working version after a one-time confirmation; DB version changed → writes blocked until the script is fixed.
-8. After any write: remind the user to refresh TagStudio (II4).
+8. After a write while TagStudio has the library open: tell the user to reopen it there (II4, changed 2026-12-23: a refresh isn't enough, §11).
 9. `check` runs before every write command (and on its own via `chatlib.py check`). Every write command also makes a backup first (design.md §5: `.chatlib\backups\`).
 
 ## 10. Setting up on Windows (for `chatlib.py`)
 
-Done and working on the user's computer (first as `.venv\` on 2026-12-15; rebuilt as `.venvs\v9.7.0-pr1\` on 2026-12-17, Python 3.14.10). TagStudio's bundled Python can't be used for scripts, so a normal **Python 3.14** install is needed (`py -3.14 --version`). There is one venv per TagStudio release, `.venvs\<release>\` (Q3-b, design.md §4):
+`py -3.14 chatlib.py test` does all of it since M6 (README "Setup"): it makes the release's own venv, `.venvs\<release>\` (Q3-b, design.md §4), with the core packages of P2-3 at the versions the source's `pyproject.toml` asks for, installs the source copy editable (`pip install --no-deps -e`), and tests everything. TagStudio's bundled Python can't be used for scripts, so a normal **Python 3.14** install is needed (`py -3.14 --version`). The current venv was built by hand on 2026-12-17 (Python 3.14.10); one built by `test` from nothing gave the same results on 2026-12-23. For chatlib's own tests, `requirements.txt` adds pytest and two more tools.
 
-```bat
-cd "C:\Users\damor\Desktop\Desktop Archive\IT\claude\TagStudio"
-py -3.14 -m venv .venvs\v9.7.0-pr1
-.venvs\v9.7.0-pr1\Scripts\activate
-pip install -r requirements.txt
-pip install --no-deps -e "tagstudio-src\v9.7.0-pr1"
-```
+A new release gets its own venv with its own source installed, so switching only changes `active` in `settings.json`.
 
-Version pins (in `requirements.txt`) come from the source's `pyproject.toml`. When TagStudio updates, recheck them there. `-e` (editable) points at the source copy. A new release gets its own venv with its own source installed, so switching only changes `active` in `settings.json`; `chatlib.py test` will build these venvs itself (M6).
+**Re-test before a TagStudio update:** `py -3.14 chatlib.py test <release>`. It runs `tests\p2_test.py` to `p2_test4.py` in that release's venv, with real Qt and with the stand-in (`P2_FORCE_STANDIN=1`), and adds the version to `compat.json` → `tested` only if every check passes (design.md §5, K3b). The scripts build their own scratch libraries in `tests\scratch\p2\`, never touch a real library, and only delete folders carrying their `P2_SCRATCH_LIBRARY.txt` marker. They can also be run one by one with the venv's Python.
 
-**Re-test after a TagStudio update:** run `tests\p2_test.py`, then `tests\p2_test2.py`, with the new source installed. They build their own scratch libraries next to the scripts and never touch a real library. They only delete folders carrying their `P2_SCRATCH_LIBRARY.txt` marker. Every check should pass. Run them a second time with `P2_FORCE_STANDIN=1` (PowerShell: `$env:P2_FORCE_STANDIN='1'`) to test the stand-in too. `chatlib.py test` will do both runs and add the version to `compat.json` → `tested` (design.md §5, K3b).
+## 11. More facts, tested for M3 and M4 (2026-12-23)
+
+Found in v9.7.0-pr1's code and on scratch libraries while writing the TagStudio layer. The full list (146 facts with file and line) is in [../experiment/tagstudio-facts.md](../experiment/tagstudio-facts.md); `p2_test3.py` checks the ones chatlib depends on.
+
+- **An open window doesn't see chatlib's changes until the library is reopened.** Tag names, aliases and parents are read once, when a library is opened. The list of known files is also kept: after another program adds or renames a file's entry, the window's sync (Ctrl+R) tries to add it again, and TagStudio then refuses the whole batch of up to 1,000 new files, without a message. Nothing is deleted. New searches do see new entries, their tags and fields. Selecting a chat reads its tags and fields again (`inspector.py`; seen in the app by the user, 2026-12-24), so after changing only those, chatlib says to select the chat again.
+- **Saving an *Edit tag* window** that was open meanwhile writes back all aliases and parents it loaded earlier, so it can undo chatlib's.
+- **`update_tag`** reports neither success nor failure. Aliases must be passed with the tag's own `TagAlias` objects: a new object for a name the tag has already makes TagStudio drop that alias. Passing `parent_ids` without the disambiguating parent clears the disambiguation. `None` leaves parents, aliases or exclusions alone.
+- **Parent loops** are accepted (only a tag's own id is refused); searching any tag in the loop then finds the chats of all of them.
+- **`add_entries`** stores an entry with its tags and fields in one step. One path that exists already refuses the whole call.
+- **`update_entry_path`** returns False also when the entry has that path already, and leaves the `filename` and `suffix` columns at the old name.
+- **Automatic relinking** (at every sync, also when a library is opened) matches a missing entry with a new file by modified time + size, or by file name alone in another folder. Equal times can give a chat's tags to another chat's file.
+- **Fields:** a removed field's number is used again, so fields must be changed in place, never removed and added. The window's editor turns no-break spaces into spaces and `\r\n` into `\n`.
+- **Waiting:** TagStudio's connections wait up to 60 s for another writer, but functions that read before they write fail at once with "database is locked".
+- **Ignore list:** a pattern with spaces in front, or on the first line after a byte order mark, doesn't work. Adding a pattern doesn't remove files that are in the library already.
+- **Search:** tag words match whole names, shorthands or aliases. A same-named tag can be picked with `tag_id:<number>` or a unique alias: with the alias `Mods (VS)`, searching `"Mods (VS)"` finds only that tag. Upper/lower case doesn't matter for tags in any alphabet, but in `field:` searches only for A–Z.
+- **Opening files:** double-clicking uses `cmd`, which replaces `%NAME%` in file names.
+
+## 12. Building a separate portable TagStudio (2026-12-27)
+
+Done once with v9.7.0-pr1 on Windows, to try a bug fix in the window before a release had it. chatlib doesn't need it. The build was deleted afterwards; `dev-builds\` is git-ignored for the next one.
+
+- **Source:** work on a copy, e.g. `dev-builds\<name>\source\`, never in `tagstudio-src\`: a change there makes `check` stop (fingerprint, X12).
+- **Packages:** chatlib's venv has only TagStudio's core packages. The app needs the rest of `dependencies` in its `pyproject.toml` too (28 packages, 109 MB), plus PyInstaller (`~=6.21`). Install them with `pip install --target` into folders in `dev-builds\` (here `tools-app\` and `tools-build\`), so the venv stays as it is.
+- **Build**, from the `source\` folder, with the copy's `src\`, `tools-build\` and `tools-app\` in `PYTHONPATH` (full paths, separated by `;`). It takes about 3 minutes and makes `TagStudio.exe` (219 MB) next to `source\`:
+  `<venv python> -m PyInstaller --noconfirm --distpath ../ --workpath ../../work scripts/tagstudio.spec -- --portable`
+- **Start** it with its own settings, so the installed app's settings and recent libraries stay untouched:
+  `TagStudio.exe --settings-file <folder>\app_settings.toml --state-file <folder>\app_state.json`
+- **Libraries:** open only test libraries with it; a newer version upgrades a library's database when it opens it (§1).
+- **TagStudio's own tests:** `pytest`, `pytest-qt`, `pytest-mock`, `syrupy` and `pytest-xdist` in one more folder (`tools-test\`), then `python -m pytest tests -n 8` with `QT_QPA_PLATFORM=offscreen`. `pyproject.toml` sets `pythonpath = ["src"]`, which wins over `PYTHONPATH`: to run them against other source, add `-o pythonpath=<that src>`. Four symlink tests fail on Windows without administrator rights or Developer Mode (WinError 1314).

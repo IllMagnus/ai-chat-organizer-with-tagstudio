@@ -1,0 +1,15 @@
+version = 1
+generate_thumbs = true
+thumb_cache_size = 500.0
+cached_thumb_quality = 80
+cached_thumb_resolution = 256
+sync_on_open = true
+thumb_size = 120
+show_filenames = true
+show_extensions = 0
+show_durations = 0
+page_size = 100
+infinite_scroll = true
+sorting_mode = "sorting.mode.date_added"
+sort_ascending = false
+show_hidden_entries = false

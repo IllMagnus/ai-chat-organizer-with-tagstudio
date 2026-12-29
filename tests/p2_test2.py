@@ -2,7 +2,7 @@
 
 Chat ID 2026-12-12 16:46. Written for TagStudio v9.7.0-pr1 (app 9.7.0rc1, DB_VERSION 502).
 Run p2_test.py first: this script copies its "p2-scratch-library" into new scratch folders
-("p2-scratch-T1", ...) next to this script and only ever deletes folders that carry the
+("p2-scratch-T1", ...) next to it, in scratch\\p2\\, and only ever deletes folders that carry the
 scratch marker file. Same setup and Python 3.14 environment as p2_test.py.
 """
 
@@ -50,7 +50,7 @@ from tagstudio.core.library.alchemy.library import Library  # noqa: E402, I001
 from tagstudio.core.library.alchemy.constants import DB_VERSION  # noqa: E402
 from tagstudio.core.library.sync import LibrarySyncEngine  # noqa: E402
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent / "scratch" / "p2"
 SRC = BASE / "p2-scratch-library"
 MARKER = "P2_SCRATCH_LIBRARY.txt"
 results: list[tuple[str, bool, str]] = []

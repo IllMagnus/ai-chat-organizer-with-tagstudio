@@ -2,21 +2,17 @@
 
 Chat ID 2026-12-12 16:46. Written for TagStudio v9.7.0-pr1 (app 9.7.0rc1, DB_VERSION 502).
 This is a throwaway test, not chatlib.py. It never touches a real library: it builds
-its own folder "p2-scratch-library" next to this script and deletes only that folder,
+its own folder scratch\\p2\\p2-scratch-library next to this script and deletes only that folder,
 and only if the folder carries the marker file this script creates.
 
-How to run (Python 3.14, matching the installed TagStudio), from the project root
-(the folder that holds tests\\ and tagstudio-src\\; full steps in README.md). Windows: these
-commands use the py launcher and \\ paths; on Linux use python3.14 and / paths:
-    py -3.14 -m venv .venvs\\v9.7.0-pr1
-    .venvs\\v9.7.0-pr1\\Scripts\\activate    (Windows)   /   source .venvs/v9.7.0-pr1/bin/activate
-    pip install -r requirements.txt
-    pip install --no-deps -e tagstudio-src\\v9.7.0-pr1
-    python tests\\p2_test.py
+How to run, from the project root (the folder that holds tests\\ and tagstudio-src\\):
+    py -3.14 chatlib.py test
+makes the environment if it's missing and runs all four P2 scripts, with real Qt and with the stand-in.
+One by one (Windows: these paths; on Linux .venvs/v9.7.0-pr1/bin/python):
+    .venvs\\v9.7.0-pr1\\Scripts\\python tests\\p2_test.py
+then p2_test2.py (it copies this script's scratch library), p2_test3.py and p2_test4.py.
 PySide6 is optional (decision D1 "both"): without it the script uses a stand-in helper.
 To test the stand-in while PySide6 is installed, set P2_FORCE_STANDIN=1 first.
-
-Then run tests\\p2_test2.py (it copies this script's scratch library).
 """
 
 import os
@@ -69,7 +65,7 @@ from tagstudio.core.library.alchemy.fields import TextField  # noqa: E402
 from tagstudio.core.library.alchemy.models import Entry, Tag, TagAlias  # noqa: E402
 from tagstudio.core.utils.stat import get_date_created, get_date_modified, get_file_size  # noqa: E402
 
-LIB = Path(__file__).resolve().parent / "p2-scratch-library"
+LIB = Path(__file__).resolve().parent / "scratch" / "p2" / "p2-scratch-library"
 MARKER = "P2_SCRATCH_LIBRARY.txt"
 results: list[tuple[str, bool, str]] = []
 

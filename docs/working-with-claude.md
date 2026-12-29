@@ -2,6 +2,8 @@
 
 This project is built together with Claude. I give the directions, approve every plan and review every commit; Claude researches, writes code and docs, and keeps the notes.
 
+One exception, as an experiment (2026-12-23): Claude built milestones M2 to 1.0 alone, without asking and on made-up data only. Every choice it made, with its reasons, is in [experiment/report.md](../experiment/report.md) for me to go through afterwards.
+
 ## How the project is run
 
 - **Research and tests** (TagStudio's internals, the P2 test scripts) were done in the Claude app, in Claude's Linux workspace. The hand-over from that phase stays local.

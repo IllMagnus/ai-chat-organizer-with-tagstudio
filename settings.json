@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "library_dir": null,
+  "library_dir": "experiment/AI Chats",
   "dev_library_dir": "dev-libraries/dev-1",
   "app_install_dir": "C:/Users/damor/AppData/Local/Programs/TagStudio",
   "source_root": "tagstudio-src",

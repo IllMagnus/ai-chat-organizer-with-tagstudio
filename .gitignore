@@ -25,3 +25,11 @@ state.json
 
 # Temp files of chatlib's safe JSON writes, left only if the computer stops mid-write (X7)
 *.tmp
+
+# Own builds of TagStudio, e.g. with a bug fix to test
+dev-builds/
+
+# Libraries: TagStudio's thumbnail cache, chatlib's backups and lock file
+**/.TagStudio/thumbs/
+**/.chatlib/backups/
+**/.chatlib/lock

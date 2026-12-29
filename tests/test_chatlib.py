@@ -1,6 +1,6 @@
 """chatlib.py's own tests (C7): `check` on fake setups in tests/scratch/ (R4).
 
-Each test builds its own folders under tests/scratch/<test name>/: chatlib's folder (with
+Each test builds its own folders under tests/scratch/chatlib/<test name>/: chatlib's folder (with
 settings.json and compat.json, a fake TagStudio source copy and venv), a fake TagStudio app and
 a fake library. Nothing here touches a real library, the installed app or the network: GitHub
 is faked. A scratch folder is deleted only if it carries the marker file (the P2 tests' rule).
@@ -10,13 +10,13 @@ Run from the project folder, in the release venv (or from VS Code's Testing pane
     Git Bash:    .venvs/v9.7.0-pr1/Scripts/python -m pytest
     (Windows: Scripts\\ is the Windows venv layout; on Linux/macOS it is .venvs/v9.7.0-pr1/bin/python.)
 Tests that need Windows are skipped elsewhere and marked "# Windows:".
-Two runs at once are refused (tests/conftest.py locks tests/scratch).
+Two runs at once are refused (tests/conftest.py locks tests/scratch). One run spreads its tests over
+several processes (pytest-xdist, pytest.ini); add "-n 0" to run them one by one.
 """
 
 import ast
 import base64
 import datetime as dt
-import hashlib
 import io
 import json
 import os
@@ -27,211 +27,27 @@ import stat
 import subprocess
 import sys
 import urllib.error
-from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
 import chatlib
-
-REPO = Path(__file__).resolve().parent.parent
-SCRATCH = REPO / "tests" / "scratch"
-MARKER = "CHATLIB_TEST_SCRATCH.txt"
-TODAY = dt.date(2026, 12, 17)
-RELEASE = "v9.7.0-pr1"
-DEFAULT_LIBRARY = object()  # Fake.check(): use the fake library unless told otherwise
-REAL_FETCH = chatlib.fetch_github_releases  # kept before the autouse fixture below replaces it
-
-
-# --------------------------------------------------------------------------- fake setups
-
-
-def make_app(folder: Path, version: str = "9.7.0rc1") -> Path:
-    (folder / "_internal" / f"tagstudio-{version}.dist-info").mkdir(parents=True)
-    return folder
-
-
-def make_source(folder: Path, version: str = "9.7.0-rc1", db: int = 502) -> Path:
-    (folder / chatlib.SOURCE_CONSTANTS).parent.mkdir(parents=True)
-    (folder / "pyproject.toml").write_text(f'[project]\nname = "TagStudio"\nversion = "{version}"\n', encoding="utf-8")
-    (folder / chatlib.SOURCE_CONSTANTS).write_text(
-        f'DB_VERSION_CURRENT_KEY: str = "CURRENT"\nDB_VERSION: int = {db}\n', encoding="utf-8"
-    )
-    return folder
-
-
-def make_venv(folder: Path, source: Path, version: str = "9.7.0rc1", editable: bool = True) -> Path:
-    python = chatlib.venv_python(folder)
-    python.parent.mkdir(parents=True)
-    python.write_bytes(b"")
-    site = folder / "Lib" / "site-packages" if os.name == "nt" else folder / "lib" / "python3.14" / "site-packages"
-    info = site / f"tagstudio-{version}.dist-info"
-    info.mkdir(parents=True)
-    record = {"dir_info": {"editable": editable}, "url": source.resolve().as_uri()}
-    (info / "direct_url.json").write_text(json.dumps(record), encoding="utf-8")
-    return folder
-
-
-def make_library(folder: Path, db: int = 502, ts_ignore: str | None = ".chatlib\n") -> Path:
-    """A library database like TagStudio 9.7's: WAL mode, a versions table."""
-    tagstudio = folder / ".TagStudio"
-    tagstudio.mkdir(parents=True)
-    con = sqlite3.connect(tagstudio / "ts_library.sqlite")
-    con.execute("PRAGMA journal_mode=WAL")
-    con.execute("CREATE TABLE versions (key TEXT PRIMARY KEY, value INTEGER)")
-    con.executemany("INSERT INTO versions VALUES (?, ?)", [("INITIAL", db), ("CURRENT", db)])
-    con.commit()
-    con.close()
-    if ts_ignore is not None:
-        (tagstudio / ".ts_ignore").write_text(ts_ignore, encoding="utf-8")
-    return folder
-
-
-def compat_entry(release: str = RELEASE, app: str = "9.7.0rc1", db: int = 502) -> dict:
-    """One compat.json -> tested entry."""
-    return {
-        "release_tag": release,
-        "app_version": app,
-        "db_version": db,
-        "source_dir": release,
-        "result": "ok",
-        "runs": [{"os": "Windows 11", "date": "2026-12-15", "qt": "real", "p2": "44/44"}],
-    }
-
-
-def snapshot(folder: Path) -> dict[str, tuple]:
-    """Every file and folder under folder: files with size, modified time and content hash."""
-    return {
-        p.relative_to(folder).as_posix(): (
-            ("folder",)
-            if p.is_dir()
-            else (p.stat().st_size, p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest())
-        )
-        for p in sorted(folder.rglob("*"))
-    }
-
-
-def releases(*tags: str):
-    """A fake GitHub answer."""
-    return lambda: [{"tag_name": t, "draft": False, "published_at": "2026-12-10T12:00:00Z"} for t in tags]
-
-
-def unreachable():
-    raise urllib.error.URLError("no network in tests")
-
-
-def must_not_fetch():
-    raise AssertionError("the release lookup ran, but shouldn't have")
-
-
-@dataclass
-class Fake:
-    """One fake setup: chatlib's folder (base), a TagStudio app and a library."""
-
-    root: Path
-    base: Path
-    app: Path
-    library: Path
-
-    def read(self, name: str) -> dict:
-        return json.loads((self.base / name).read_text(encoding="utf-8"))
-
-    def write(self, name: str, data: object) -> None:
-        chatlib.write_json(self.base / name, data)
-
-    def settings(self) -> dict:
-        return self.read("settings.json")
-
-    def update_settings(self, **changes: object) -> None:
-        self.write("settings.json", {**self.settings(), **changes})
-
-    def state(self) -> dict | None:
-        return self.read("state.json") if (self.base / "state.json").exists() else None
-
-    def update_state(self, **changes: object) -> None:
-        self.write("state.json", {**(self.state() or chatlib.new_state()), **changes})
-
-    def install_app(self, version: str) -> None:
-        for old in (self.app / "_internal").glob("tagstudio-*.dist-info"):
-            old.rmdir()
-        (self.app / "_internal" / f"tagstudio-{version}.dist-info").mkdir()
-
-    def set_library_db(self, version: int) -> None:
-        con = sqlite3.connect(chatlib.library_db_path(self.library))
-        con.execute("UPDATE versions SET value = ? WHERE key = 'CURRENT'", (version,))
-        con.commit()
-        con.close()
-
-    def add_release(self, release: str, app: str, db: int = 502, *, ready: bool = True) -> None:
-        """A second tested release in compat.json, with its source copy and venv if ready."""
-        compat = self.read("compat.json")
-        compat["tested"].insert(0, compat_entry(release, app, db))
-        self.write("compat.json", compat)
-        if ready:
-            source = make_source(self.base / "tagstudio-src" / release, version=app, db=db)
-            make_venv(self.base / ".venvs" / release, source, version=app)
-
-    def check(self, library: object = DEFAULT_LIBRARY, **kwargs: object) -> chatlib.CheckReport:
-        if library is DEFAULT_LIBRARY:
-            library = None if kwargs.get("dev") else self.library
-        kwargs.setdefault("offline", True)
-        kwargs.setdefault("today", TODAY)
-        return chatlib.run_check(self.base, library=library, **kwargs)
-
-
-def lines(report: chatlib.CheckReport, status: str) -> list[str]:
-    return [text for s, text in report.lines if s == status]
-
-
-@pytest.fixture
-def scratch(request: pytest.FixtureRequest) -> Path:
-    """tests/scratch/<test name>-<hash>/, emptied first, but only if it carries the marker file."""
-    # Windows: paths over 260 characters fail unless long paths are enabled (Windows 10 and 11
-    # alike), so the name is capped: the deepest test path is ~216 characters from this project
-    # folder (2026-12-21). A much deeper project folder would need long paths turned on.
-    readable = re.sub(r"[^A-Za-z0-9_-]+", "-", request.node.name)[:50]
-    folder = SCRATCH / f"{readable}-{hashlib.sha1(request.node.name.encode()).hexdigest()[:6]}"
-    if folder.exists():
-        if not (folder / MARKER).exists():
-            pytest.fail(f"Refusing to delete {folder}: it has no {MARKER} marker")
-        shutil.rmtree(folder)
-    folder.mkdir(parents=True)
-    (folder / MARKER).write_text("Scratch folder made by tests/test_chatlib.py. Safe to delete.\n", encoding="utf-8")
-    return folder
-
-
-@pytest.fixture
-def fake(scratch: Path) -> Fake:
-    base = scratch / "base"
-    base.mkdir()
-    app = make_app(scratch / "app")
-    source = make_source(base / "tagstudio-src" / RELEASE)
-    make_venv(base / ".venvs" / RELEASE, source)
-    library = make_library(scratch / "library")
-    settings = {
-        "format": 1,
-        "library_dir": None,
-        "dev_library_dir": "dev-libraries/dev-1",
-        "app_install_dir": app.as_posix(),
-        "source_root": "tagstudio-src",
-        "venv_root": ".venvs",
-        "active": RELEASE,
-    }
-    chatlib.write_json(base / "settings.json", settings)
-    chatlib.write_json(base / "compat.json", {"format": 1, "tested": [compat_entry()]})
-    return Fake(scratch, base, app, library)
-
-
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Tests never reach GitHub: the real lookup fails the test if anything calls it."""
-
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise AssertionError("a test tried to reach the network")
-
-    monkeypatch.setattr(chatlib, "fetch_github_releases", refuse)
-    monkeypatch.setattr(chatlib.urllib.request, "urlopen", refuse)
-
+from helpers import (
+    Fake,
+    REAL_FETCH,
+    RELEASE,
+    REPO,
+    TODAY,
+    compat_entry,
+    lines,
+    make_library,
+    make_source,
+    make_venv,
+    must_not_fetch,
+    releases,
+    snapshot,
+    unreachable,
+)
 
 # --------------------------------------------------------------------------- the normal case
 
@@ -267,7 +83,7 @@ def test_dev_uses_dev_library_dir(fake: Fake) -> None:
 def test_dev_library_not_made_yet(fake: Fake) -> None:
     report = fake.check(dev=True)  # dev-libraries/dev-1 doesn't exist
     assert report.exit_code == chatlib.EXIT_CHECK
-    assert "made by `init`" in lines(report, "STOP")[0]
+    assert "made by `init --dev`" in lines(report, "STOP")[0]
 
 
 def test_write_commands_need_a_library(fake: Fake) -> None:
@@ -306,7 +122,7 @@ def test_state_written_only_when_something_changed(fake: Fake) -> None:
         (lambda s: {k: v for k, v in s.items() if k != "venv_root"}, "key 'venv_root' is missing"),
         (lambda s: {**s, "format": 2}, "newer than this chatlib.py reads"),
         (lambda s: {**s, "active": ""}, "'active' must be a non-empty text"),
-        (lambda s: {**s, "library_dir": 5}, "'library_dir' must be null or a non-empty text"),
+        (lambda s: {**s, "library_dir": 5}, "'library_dir' must be null or a folder"),
     ],
 )
 def test_bad_settings_stop(fake: Fake, change, expected: str) -> None:
@@ -343,7 +159,7 @@ def test_active_release_must_be_tested(fake: Fake) -> None:
     fake.update_settings(active="v9.9.9")
     report = fake.check()
     assert report.exit_code == chatlib.EXIT_CHECK
-    assert any("(K1)" in t for t in lines(report, "STOP"))
+    assert any("which isn't in compat.json -> tested" in t for t in lines(report, "STOP"))
 
 
 def test_bad_state_stops_and_says_it_may_be_deleted(fake: Fake) -> None:
@@ -372,8 +188,9 @@ def test_repo_files_are_valid() -> None:
     compat = chatlib.read_json(REPO / "compat.json")
     assert chatlib.validate_compat(compat) == []
     settings = chatlib.read_json(REPO / "settings.json")
-    # A tripwire until go-live: change this at step G, when library_dir gets the real library.
-    assert settings["library_dir"] is None, "library_dir stays empty until go-live (R3)"
+    # A tripwire until go-live (R3): a forgotten flag must not reach the real library. Delete it at step G.
+    real_library = Path("C:/Users/damor/Desktop/Desktop Archive/AI Chats")
+    assert settings["library_dir"] is None or REPO / settings["library_dir"] != real_library, "not before go-live (R3)"
     assert chatlib.find_release(compat, settings["active"]) is not None
 
 
@@ -485,10 +302,17 @@ def test_missing_ts_ignore_warns(fake: Fake) -> None:
     assert "no readable .TagStudio/.ts_ignore" in lines(report, "WARN")[0]
 
 
-@pytest.mark.parametrize("line", [".chatlib", "/.chatlib/", "  .chatlib/  "])
+@pytest.mark.parametrize("line", [".chatlib", "/.chatlib/", ".chatlib/  "])
 def test_ts_ignore_spellings(fake: Fake, line: str) -> None:
     (fake.library / ".TagStudio" / ".ts_ignore").write_text(f"# chatlib\n{line}\n", encoding="utf-8")
     assert chatlib.ts_ignore_has_chatlib(fake.library) is True
+
+
+@pytest.mark.parametrize("text", ["  .chatlib\n", "\ufeff.chatlib\n", "#.chatlib\n", ".chatlibs\n", ".chatlib\n!.chatlib\n"])
+def test_ts_ignore_lines_tagstudio_reads_differently(fake: Fake, text: str) -> None:
+    """Spaces before the pattern or a byte order mark make it another pattern (tested with TagStudio)."""
+    (fake.library / ".TagStudio" / ".ts_ignore").write_text(text, encoding="utf-8")
+    assert chatlib.ts_ignore_has_chatlib(fake.library) is False
 
 
 def test_reading_a_closed_library_changes_nothing(fake: Fake) -> None:
@@ -1032,7 +856,7 @@ def test_tested_release_not_ready_is_not_offered_and_q2_applies(fake: Fake) -> N
     report = fake.check()
     assert report.exit_code == chatlib.EXIT_CHECK
     note = next(t for t in lines(report, "NOTE") if "not ready on this computer" in t)
-    assert "To get it ready (N2)" in note and "--set-active v9.7.0" in note
+    assert "To get it ready:\n1." in note and "--set-active v9.7.0" in note
     stop = lines(report, "STOP")[0]
     assert "until release v9.7.0 is ready on this computer" in stop and "--accept-fallback 9.7.0" in stop
     assert not any("--set-active v9.7.0" in t for t in lines(report, "STOP"))
@@ -1182,6 +1006,24 @@ def test_python_check_comes_first_and_the_file_parses_on_old_pythons() -> None:
     assert not re.search(r"""f'[^'\n]*\{[^}'\n]*'[^'\n]*'[^}\n]*\}""", source)
 
 
+def test_settings_with_backslashes(fake: Fake) -> None:
+    """The most typical mistake: a Windows path pasted as it is. Some of these are even valid JSON (\\n, \\t)."""
+    text = (fake.base / "settings.json").read_text("utf-8")
+    for path, expected in ((r"C:\Users\me\Chats", "use / instead"), (r"C:\new\temp", 'with "/" instead of "\\"')):
+        (fake.base / "settings.json").write_text(text.replace('"library_dir": null', f'"library_dir": "{path}"'), encoding="utf-8")
+        report = fake.check(library=None)
+        assert report.exit_code == chatlib.EXIT_CHECK and expected in lines(report, "STOP")[0], report.render()
+
+
+def test_no_internal_labels_in_messages() -> None:
+    """Texts for users don't use this project's own shorthand, like K1 or "step G"."""
+    tree = ast.parse((REPO / "chatlib.py").read_text(encoding="utf-8"))
+    nodes = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Module)) and isinstance(n.body[0], ast.Expr)]
+    docstrings = {id(n.body[0].value) for n in nodes}
+    texts = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstrings]
+    assert not [t for t in texts if re.search(r"\b(?:[ACFHJKLNQRSWX]\d{1,2}[a-z]?|M\d|step G|go-live)\b", t)]
+
+
 # --------------------------------------------------------------------------- X4, X5: printed commands and advice
 
 
@@ -1195,7 +1037,8 @@ def test_printed_commands_use_full_paths_and_safe_quotes(fake: Fake) -> None:
     assert '\\"' not in stop
 
 
-ODD_FOLDERS = ["AI $Chats", "price `n tag", "it's $HOME", "plain folder"]
+ODD_FOLDERS = ["AI $Chats", "price `n tag", "it's $HOME", "plain folder", "said “hello” to", "„it‘s” ’fine‚"]
+ODD_WORDS = [*ODD_FOLDERS, 'say "hi" for $5', "ends with \\", "a; b, c & d | e", "“", "100%", "x"]
 
 
 def test_paths_with_dollar_or_backtick_get_single_quotes() -> None:
@@ -1208,18 +1051,24 @@ def test_paths_with_dollar_or_backtick_get_single_quotes() -> None:
 # Windows: runs the real Windows PowerShell 5.1 (powershell.exe)
 @pytest.mark.skipif(shutil.which("powershell") is None, reason="needs Windows PowerShell")
 def test_powershell_reads_printed_paths_literally(fake: Fake) -> None:
-    """Every quoted path, typed into PowerShell, gives back exactly the path (no $ or ` expansion)."""
+    """Every quoted path or word, typed into PowerShell, arrives exactly as it was (no $ or ` expansion; and
+    PowerShell takes curly quotes for straight ones)."""
     paths = [fake.root / name for name in ODD_FOLDERS]
-    script = "\n".join(f"[Console]::Out.WriteLine({chatlib.quote_path(p)})" for p in paths)
+    script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8\n"
+    script += "\n".join(f"[Console]::Out.WriteLine({chatlib.quote_path(p)})" for p in paths)
+    show = "'import sys, json; print(json.dumps(sys.argv[1:]))'"  # as a program gets the words
+    script += f"\n& {chatlib.quote_path(Path(sys.executable))} -c {show} {' '.join(map(chatlib.quote_word, ODD_WORDS))}"
     encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
     result = subprocess.run(
         ["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=60,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.splitlines() == [p.as_posix() for p in paths]
+    *shown, words = result.stdout.splitlines()
+    assert shown == [p.as_posix() for p in paths]
+    assert json.loads(words) == ODD_WORDS
 
 
 def test_odd_library_folder_in_the_printed_command(fake: Fake) -> None:

@@ -4,7 +4,7 @@ Multi-agent review of milestone M1 (`chatlib.py check`), run 2026-12-17/18: four
 
 Full results (local, git-ignored): `tests\scratch\m1-review\review-result.json` (every finding with its evidence, failure scenario, suggested fix and verdict) and `tests\scratch\m1-review\test_proposed.py` (the tests reviewer's 20 proposed tests, 29 cases, which pass on the current code and catch every broken copy of `chatlib.py` that the current tests missed).
 
-**Status (2026-12-21): X1–X8, X10, X11 applied (X8 changed); X9 rejected; X12 deferred to M6.** After the fixes: 165 tests pass (85 before; 3 added later for PowerShell-safe quoting), and a real offline `check` on a P2 scratch library gives OK and leaves it byte-identical. Not rerun: the 68 broken copies of `chatlib.py`.
+**Status (2026-12-21): X1–X8, X10, X11 applied (X8 changed); X9 rejected; X12 deferred to M6, applied there (2026-12-23).** After the fixes: 165 tests pass (85 before; 3 added later for PowerShell-safe quoting), and a real offline `check` on a P2 scratch library gives OK and leaves it byte-identical. Not rerun: the 68 broken copies of `chatlib.py`.
 
 ## Most important findings
 
@@ -43,6 +43,6 @@ Finding ids (in brackets) refer to `review-result.json`.
   - README: `check` changes no library, but it writes `state.json`.
   - At commit time, AI-NOTES must not say "not committed yet".
   - [docs-4…6, docs-9, docs-11…13]
-- **X12 Deferred to M6 (approved 2026-12-21).** Record a fingerprint of the tested source in `compat.json`: a main-branch snapshot with the same version passes today. This needs a format change and `test`. [rules-6]
+- **X12 Deferred to M6 (approved 2026-12-21), applied 2026-12-23** as an optional key `fingerprint`, so the format number stays 1. `chatlib.py test` records a fingerprint of the tested source in `compat.json`: a main-branch snapshot with the same version passed before. [rules-6]
 
 After the fixes: rerun all tests (and the broken copies, if wanted), then the user reviews and commits M1 (TS6).
