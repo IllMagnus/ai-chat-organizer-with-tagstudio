@@ -65,5 +65,6 @@ Organize all AI chats (Claude, Perplexity, Character.AI, others; hundreds to tho
 ## Later (after 1.0)
 - L1. Edit tags in TagStudio's window too: `sync` reads tag changes (F1) and chat tagging (F1a) back into `tags.json` / `chat.json`, using `ts_id` and a last-sync copy; user OKs each change. Also bring in tags chatlib doesn't manage yet (Favorite, Archived, TagStudio-only tags; C4).
 - L2. Public release anyone can download and install: `AI Chats\` works without this repo (`chatlib.py` + `compat.json` + `settings.json` in a downloaded tools folder with the Python env and TagStudio source; paths in `settings.json`).
+- L8. Review this project's licence (user, 2026-12-29; now plain GPL-3.0). Compare with the licence, notice and credits of https://github.com/IllMagnus/lyrics-toolkit: `LICENSE` (AGPL-3.0-or-later), `NOTICE.md` (credit terms, what the licence doesn't cover), `docs/CREDITS.md` (other people's work). Check what fits here, since we import TagStudio's GPL-3.0 code.
 - L3. Tag colour, icon, hidden flag, category exclusions in `tags.json` (H3). Until then they're set in TagStudio's window and the script ignores them.
 - L4. Backups (C5, open question): how many to keep, what to include, where.
